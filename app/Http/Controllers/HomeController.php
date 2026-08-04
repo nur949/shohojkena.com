@@ -79,36 +79,25 @@ class HomeController extends Controller
  $bodyHairComboPrice = round($bodyHairDisplayPrice * 0.80); // 20% combo savings
 
         // Fetch all customer reviews across the site with real DB reviews first (cached for 30 min)
-        $customerReviews = Cache::remember('home_customer_reviews_v6', 1800, function() {
+        $customerReviews = Cache::remember('home_customer_reviews_v7', 1800, function() {
+            $bdGirlAvatars = [];
+            for ($i = 1; $i <= 20; $i++) {
+                $bdGirlAvatars[] = asset("assets/images/testimonial/bd_girls/girl_{$i}.jpg");
+            }
+
             $dbReviews = \App\Models\Review::with(['user', 'product.images'])
                 ->where('status', true)
                 ->latest()
                 ->take(20)
                 ->get()
-                ->map(function ($rev, $idx) {
+                ->map(function ($rev, $idx) use ($bdGirlAvatars) {
                     $fullName = trim($rev->user?->name ?? 'Verified Customer');
                     $nameParts = explode(' ', $fullName, 2);
                     $firstName = $nameParts[0] ?? 'Verified';
                     $lastName = $nameParts[1] ?? 'Customer';
 
-                    $defaultAvatars = [
-                        asset('assets/images/testimonial/customer-1.webp'),
-                        asset('assets/images/testimonial/customer-2.png'),
-                        asset('assets/images/testimonial/customer-3.png'),
-                        'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=160&q=80',
-                        'https://images.unsplash.com/photo-1589156280159-27698a70f29e?auto=format&fit=crop&w=160&q=80',
-                        'https://images.unsplash.com/photo-1609505848912-b7c3b8b4beda?auto=format&fit=crop&w=160&q=80',
-                        'https://images.unsplash.com/photo-1614283233556-f35b0c801ef1?auto=format&fit=crop&w=160&q=80',
-                        'https://images.unsplash.com/photo-1621784563330-caac0b169561?auto=format&fit=crop&w=160&q=80',
-                    ];
-                    $defaultProdImgs = [
-                        asset('assets/images/product-banner/or1.jpg'),
-                        asset('assets/images/product-banner/or2.jpg'),
-                        asset('assets/images/product-banner/or3.jpg'),
-                    ];
-
-                    $avatarUrl = ($rev->user && $rev->user->avatar) ? $rev->user->avatar_url : ($defaultAvatars[$idx % count($defaultAvatars)]);
-                    $productImgUrl = $rev->product?->primary_image_url ?? ($defaultProdImgs[$idx % count($defaultProdImgs)]);
+                    $avatarUrl = ($rev->user && $rev->user->avatar) ? $rev->user->avatar_url : ($bdGirlAvatars[$idx % count($bdGirlAvatars)]);
+                    $productImgUrl = $rev->product?->primary_image_url ?? asset('assets/images/product-banner/or1.jpg');
 
                     return [
                         'id' => $rev->id,
@@ -134,28 +123,7 @@ class HomeController extends Controller
             $realProducts = \App\Models\Product::active()->take(20)->get();
             $siteName = getSetting('site_name', 'ShohojKena');
 
-            $avatarsList = [
-                asset('assets/images/testimonial/customer-1.webp'),
-                asset('assets/images/testimonial/customer-2.png'),
-                asset('assets/images/testimonial/customer-3.png'),
-                'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1589156280159-27698a70f29e?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1609505848912-b7c3b8b4beda?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1614283233556-f35b0c801ef1?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1621784563330-caac0b169561?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1610088441520-4352457e7095?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1605406575497-015ab0d21b9b?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1627880249096-b9770b34a6ab?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1618151313441-bc79b11e5090?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1607746882042-944635dfe10e?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1622556498246-755f44ca76f3?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=160&q=80',
-                'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=160&q=80',
-            ];
+            $avatarsList = $bdGirlAvatars;
 
             $rawReviews = [
                 ['first' => 'Sanjida', 'last' => 'Toma', 'rating' => 5, 'text' => "I’m extremely satisfied with {$siteName}. They always provide 100% authentic products, and their delivery is impressively fast."],
