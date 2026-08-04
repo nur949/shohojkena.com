@@ -736,122 +736,140 @@
 </section>
 @endif
 
-<!-- Customer Reviews Section (Professional Luxury E-Commerce Layout) -->
-<section class="section py-12 md:py-20 bg-stone-50/80 border-t border-b border-stone-200/60 relative"
-    x-data="{
-        slide(dir) {
-            const track = this.$refs.track;
-            if (!track) return;
-            const scrollAmount = track.clientWidth * 0.8;
-            track.scrollBy({ left: dir === 'left' ? -scrollAmount : scrollAmount, behavior: 'smooth' });
-        }
-    }"
->
-    <div class="container-app relative">
-        <!-- Professional Section Header with Left-Side Arrow Navigation -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 md:mb-12">
-            <div>
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200/80 text-rose-700 text-[10px] sm:text-xs font-extrabold uppercase tracking-widest mb-3">
-                    <svg class="w-3.5 h-3.5 text-amber-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-                    <span>Verified Shopper Reviews</span>
-                </div>
-                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-stone-950 tracking-tight leading-tight">
-                    Customer Reviews
-                </h2>
-                <p class="text-xs sm:text-sm text-stone-500 font-medium mt-1 max-w-xl">
-                    Real experiences and honest feedback submitted by shoppers across our entire store
-                </p>
-
-                <!-- Left-Side Arrow Buttons -->
-                <div class="flex items-center gap-2.5 mt-4">
-                    <button @click="slide('left')" 
-                            aria-label="Previous Reviews"
-                            class="w-10 h-10 sm:w-11 sm:h-11 bg-white rounded-full border border-stone-200 text-stone-900 shadow-2xs hover:bg-stone-950 hover:text-white hover:border-stone-950 active:scale-90 transition-all duration-300 flex items-center justify-center cursor-pointer group">
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
-                    </button>
-                    <button @click="slide('right')" 
-                            aria-label="Next Reviews"
-                            class="w-10 h-10 sm:w-11 sm:h-11 bg-white rounded-full border border-stone-200 text-stone-900 shadow-2xs hover:bg-stone-950 hover:text-white hover:border-stone-950 active:scale-90 transition-all duration-300 flex items-center justify-center cursor-pointer group">
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Overall Rating Score Box -->
-            <div class="flex items-center gap-4 bg-white p-3.5 sm:p-4 rounded-2xl border border-stone-200/80 shadow-xs shrink-0">
-                <div class="text-center border-r border-stone-100 pr-4">
-                    <span class="text-2xl sm:text-3xl font-black text-stone-950 font-sans tracking-tight">4.9</span>
-                    <span class="text-xs text-stone-400 font-semibold block">out of 5.0</span>
-                </div>
+<!-- Ohsogo Cloned #BEAUTYBFF SPEAKS Testimonial / Customer Reviews Section -->
+<section class="section py-12 md:py-16 bg-stone-50/70 border-t border-b border-stone-200/80">
+    <div class="container-app">
+        <!-- Section Heading -->
+        <div class="text-center mb-8 md:mb-12">
+            <span class="text-rose-600 font-extrabold text-xs uppercase tracking-widest block mb-1">Real Customer Experiences</span>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-stone-900 tracking-wider uppercase">
+                #BEAUTYBFF SPEAKS
+            </h2>
+        </div>
+        
+        <!-- Reviews Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto">
+            <!-- Card 1 -->
+            <div class="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-7 border border-stone-200/80 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
                 <div>
-                    <div class="flex items-center gap-1 mb-1 text-amber-400">
+                    <!-- Header with Avatar, Name & Verified Badge -->
+                    <div class="flex items-center gap-3.5 mb-4">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" alt="Sanjida Toma" class="w-12 h-12 rounded-full object-cover border-2 border-stone-150 shrink-0 shadow-2xs">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <h3 class="font-extrabold text-stone-900 text-sm sm:text-base leading-tight">Sanjida Toma</h3>
+                                <svg width="18" height="18" viewBox="0 0 18 17" fill="none" class="shrink-0">
+                                    <path d="M6.50511 16.6685L5.0139 14.204L2.17794 13.6052L2.45564 10.7362L0.542969 8.58774L2.45564 6.43929L2.17794 3.57031L5.01479 2.97148L6.506 0.506104L9.16338 1.60747L11.8216 0.506104L13.3129 2.97148L16.1488 3.57031L15.8711 6.43929L17.7838 8.58774L15.8711 10.7362L16.1488 13.6052L13.312 14.204L11.8208 16.6694L9.16338 15.568L6.50511 16.6685ZM8.22579 11.0899L12.653 6.74921L12.0208 6.11886L8.22579 9.83968L6.30598 7.96789L5.67378 8.58774L8.22579 11.0899Z" fill="#3898EF"/>
+                                </svg>
+                            </div>
+                            <span class="text-[10px] text-stone-400 font-medium block">Verified Buyer</span>
+                        </div>
+                    </div>
+
+                    <!-- Rating Stars -->
+                    <div class="flex items-center gap-1 mb-3 text-amber-400">
                         @for($i = 0; $i < 5; $i++)
                             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
                         @endfor
                     </div>
-                    <span class="text-xs font-extrabold text-emerald-700 flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                        100% Verified Buyers
-                    </span>
+
+                    <!-- Review Text -->
+                    <p class="text-stone-700 text-xs sm:text-sm leading-relaxed italic mb-6">
+                        “I’m extremely satisfied with {{ getSetting('site_name', 'ShohojKena') }}. They always provide completely authentic products, and their delivery is impressively fast.”
+                    </p>
+                </div>
+
+                <!-- Product Recommendation Bar -->
+                <div class="pt-4 border-t border-stone-150 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-[10px] text-stone-500 font-bold uppercase tracking-wider truncate mb-0.5">Sanjida Recommends</p>
+                        <a href="{{ route('products.index') }}" class="text-xs font-black text-rose-600 hover:text-rose-700 inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform uppercase tracking-wider">
+                            SHOP NOW &gt;&gt;
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Testimonial Slider Track -->
-        <div class="relative w-full">
-            <!-- Cards Carousel Track (4 cards on desktop, 2 on tablet, 1 on mobile) -->
-            <div x-ref="track" 
-                 class="flex items-stretch gap-4 sm:gap-6 overflow-x-auto scrollbar-none snap-x snap-mandatory scroll-smooth w-full py-2 px-0.5"
-                 style="-webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory;"
-            >
-                @foreach($customerReviews as $review)
-                <div class="w-full sm:w-[calc(50%-12px)] lg:w-[calc(25%-18px)] shrink-0 snap-start flex flex-col justify-between bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-[0_4px_25px_-5px_rgba(0,0,0,0.04)] border border-stone-200/70 hover:border-rose-300 hover:shadow-xl transition-all duration-300 group">
-                    <div>
-                        <!-- Rating & Date Header -->
-                        <div class="flex items-center justify-between gap-2 mb-4">
-                            <div class="flex items-center gap-1">
-                                @for($i = 1; $i <= 5; $i++)
-                                    <svg class="w-4 h-4" fill="{{ $i <= $review['rating'] ? '#f59e0b' : '#e7e5e4' }}" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-                                @endfor
+            <!-- Card 2 -->
+            <div class="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-7 border border-stone-200/80 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                <div>
+                    <!-- Header with Avatar, Name & Verified Badge -->
+                    <div class="flex items-center gap-3.5 mb-4">
+                        <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&q=80" alt="Shilpi Akhter" class="w-12 h-12 rounded-full object-cover border-2 border-stone-150 shrink-0 shadow-2xs">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <h3 class="font-extrabold text-stone-900 text-sm sm:text-base leading-tight">Shilpi Akhter</h3>
+                                <svg width="18" height="18" viewBox="0 0 18 17" fill="none" class="shrink-0">
+                                    <path d="M6.50511 16.6685L5.0139 14.204L2.17794 13.6052L2.45564 10.7362L0.542969 8.58774L2.45564 6.43929L2.17794 3.57031L5.01479 2.97148L6.506 0.506104L9.16338 1.60747L11.8216 0.506104L13.3129 2.97148L16.1488 3.57031L15.8711 6.43929L17.7838 8.58774L15.8711 10.7362L16.1488 13.6052L13.312 14.204L11.8208 16.6694L9.16338 15.568L6.50511 16.6685ZM8.22579 11.0899L12.653 6.74921L12.0208 6.11886L8.22579 9.83968L6.30598 7.96789L5.67378 8.58774L8.22579 11.0899Z" fill="#3898EF"/>
+                                </svg>
                             </div>
-                            <span class="text-[10px] sm:text-xs text-stone-400 font-semibold">{{ $review['date'] }}</span>
+                            <span class="text-[10px] text-stone-400 font-medium block">Verified Buyer</span>
                         </div>
-
-                        <!-- Review Text -->
-                        <p class="text-stone-700 italic text-xs sm:text-sm leading-relaxed mb-6 font-normal">
-                            "{{ $review['text'] }}"
-                        </p>
                     </div>
 
-                    <div>
-                        <!-- Product Item Badge -->
-                        @if(isset($review['product_name']))
-                        <a href="{{ $review['product_url'] }}" class="flex items-center gap-2.5 p-2 rounded-xl bg-stone-50 hover:bg-rose-50/70 border border-stone-100 group-hover:border-rose-150 transition-colors mb-4">
-                            <img src="{{ $review['product_image'] }}" alt="{{ $review['product_name'] }}" loading="lazy" class="w-8 h-8 object-cover rounded-lg border border-stone-200 shrink-0">
-                            <div class="min-w-0 flex-1">
-                                <span class="text-[9px] uppercase font-bold text-stone-400 block tracking-wider leading-tight">Purchased</span>
-                                <p class="text-xs font-bold text-stone-850 group-hover:text-rose-600 truncate leading-tight">{{ $review['product_name'] }}</p>
-                            </div>
-                            <svg class="w-3.5 h-3.5 text-stone-400 group-hover:text-rose-600 transition-transform group-hover:translate-x-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
-                        </a>
-                        @endif
+                    <!-- Rating Stars -->
+                    <div class="flex items-center gap-1 mb-3 text-amber-400">
+                        @for($i = 0; $i < 5; $i++)
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        @endfor
+                    </div>
 
-                        <!-- User Info & Verified Badge -->
-                        <div class="border-t border-stone-100 pt-3.5 flex items-center justify-between">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-stone-900 to-stone-700 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs">
-                                    {{ strtoupper(substr($review['name'], 0, 1)) }}
-                                </div>
-                                <span class="font-bold text-stone-950 text-xs sm:text-sm truncate">{{ $review['name'] }}</span>
-                            </div>
-                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200/60 text-[9px] font-extrabold px-2 py-0.5 rounded-full inline-flex items-center gap-1 uppercase tracking-wider shrink-0">
-                                <svg class="w-3 h-3 text-emerald-600" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
-                                VERIFIED
-                            </span>
-                        </div>
+                    <!-- Review Text -->
+                    <p class="text-stone-700 text-xs sm:text-sm leading-relaxed italic mb-6">
+                        “I've always received exceptional service from {{ getSetting('site_name', 'ShohojKena') }} with the best prices, making it my top choice for all my beauty needs.”
+                    </p>
+                </div>
+
+                <!-- Product Recommendation Bar -->
+                <div class="pt-4 border-t border-stone-150 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-[10px] text-stone-500 font-bold uppercase tracking-wider truncate mb-0.5">Shilpi Recommends</p>
+                        <a href="{{ route('products.index') }}" class="text-xs font-black text-rose-600 hover:text-rose-700 inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform uppercase tracking-wider">
+                            SHOP NOW &gt;&gt;
+                        </a>
                     </div>
                 </div>
-                @endforeach
+            </div>
+
+            <!-- Card 3 -->
+            <div class="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-7 border border-stone-200/80 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+                <div>
+                    <!-- Header with Avatar, Name & Verified Badge -->
+                    <div class="flex items-center gap-3.5 mb-4">
+                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80" alt="Tawsia Ramy" class="w-12 h-12 rounded-full object-cover border-2 border-stone-150 shrink-0 shadow-2xs">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <h3 class="font-extrabold text-stone-900 text-sm sm:text-base leading-tight">Tawsia Ramy</h3>
+                                <svg width="18" height="18" viewBox="0 0 18 17" fill="none" class="shrink-0">
+                                    <path d="M6.50511 16.6685L5.0139 14.204L2.17794 13.6052L2.45564 10.7362L0.542969 8.58774L2.45564 6.43929L2.17794 3.57031L5.01479 2.97148L6.506 0.506104L9.16338 1.60747L11.8216 0.506104L13.3129 2.97148L16.1488 3.57031L15.8711 6.43929L17.7838 8.58774L15.8711 10.7362L16.1488 13.6052L13.312 14.204L11.8208 16.6694L9.16338 15.568L6.50511 16.6685ZM8.22579 11.0899L12.653 6.74921L12.0208 6.11886L8.22579 9.83968L6.30598 7.96789L5.67378 8.58774L8.22579 11.0899Z" fill="#3898EF"/>
+                                </svg>
+                            </div>
+                            <span class="text-[10px] text-stone-400 font-medium block">Verified Buyer</span>
+                        </div>
+                    </div>
+
+                    <!-- Rating Stars -->
+                    <div class="flex items-center gap-1 mb-3 text-amber-400">
+                        @for($i = 0; $i < 5; $i++)
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        @endfor
+                    </div>
+
+                    <!-- Review Text -->
+                    <p class="text-stone-700 text-xs sm:text-sm leading-relaxed italic mb-6">
+                        “{{ getSetting('site_name', 'ShohojKena') }} is my go-to for exclusive brands and 100% original products that never disappoint.”
+                    </p>
+                </div>
+
+                <!-- Product Recommendation Bar -->
+                <div class="pt-4 border-t border-stone-150 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-[10px] text-stone-500 font-bold uppercase tracking-wider truncate mb-0.5">Tawsia Recommends</p>
+                        <a href="{{ route('products.index') }}" class="text-xs font-black text-rose-600 hover:text-rose-700 inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform uppercase tracking-wider">
+                            SHOP NOW &gt;&gt;
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
