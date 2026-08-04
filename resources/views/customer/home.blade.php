@@ -736,142 +736,246 @@
 </section>
 @endif
 
-<!-- Ohsogo Cloned #BEAUTYBFF SPEAKS Testimonial / Customer Reviews Section -->
-<section class="section py-12 md:py-16 bg-stone-50/70 border-t border-b border-stone-200/80">
+<!-- Exact Ohsogo Cloned #BEAUTYBFF SPEAKS Testimonial Section -->
+<section class="beautybff-testimonial-section py-12 md:py-16 bg-stone-50/50 border-t border-b border-stone-200/60 overflow-hidden">
+    <style>
+        custom-testimonials {
+            display: block;
+        }
+        .custom-feels-good-layout {
+            padding-bottom: 20px;
+        }
+        .custom-review-container {
+            display: flex;
+            gap: 45px; 
+            overflow-x: auto;
+            padding: 50px 20px 20px 40px; 
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .custom-review-container::-webkit-scrollbar {
+            display: none;
+        }
+        .custom-review-card {
+            position: relative; 
+            background: #ffffff;
+            border-radius: 28px; 
+            padding: 40px 30px 30px 30px; 
+            min-width: 340px; 
+            max-width: 340px;
+            flex: 0 0 auto;
+            border: 1px solid #eaeaea;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .custom-review-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        .custom-review-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .custom-avatar {
+            position: absolute;
+            top: -35px; 
+            left: -25px; 
+            width: 120px; 
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #ffffff;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+            z-index: 2;
+            background-color: #ffffff;
+        }
+        .custom-review-person-name {
+            margin-left: 95px; 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+        .author-name-text span {
+            display: block;
+            font-size: 17px; 
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #111111;
+            line-height: 1.2;
+        }
+        .custom-review-rating {
+            margin-bottom: 12px;
+        }
+        .custom-review-text {
+            font-size: 15px; 
+            line-height: 1.6;
+            color: #444444;
+            flex-grow: 1; 
+        }
+        .custom-review-product {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+            border-top: 1px solid #f0f0f0; 
+            padding-top: 15px;
+        }
+        .custom-product-img {
+            width: 60px; 
+            height: 60px;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+        .custom-review-product-info p {
+            margin-bottom: 4px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #6c757d;
+        }
+        .shop-now-btn {
+            color: #eb3986; 
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+            transition: color 0.2s ease;
+        }
+        .shop-now-btn:hover {
+            color: #d62b75;
+        }
+        .custom-testimonial-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+            padding-bottom: 10px;
+        }
+        .custom-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #d8d8d8;
+            border-radius: 50%;
+            transition: background-color 0.3s ease;
+            cursor: pointer;
+        }
+        .custom-dot.active {
+            background-color: #eb3986; 
+        }
+    </style>
     <div class="container-app">
-        <!-- Section Heading -->
-        <div class="text-center mb-8 md:mb-12">
-            <span class="text-rose-600 font-extrabold text-xs uppercase tracking-widest block mb-1">Real Customer Experiences</span>
-            <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-stone-900 tracking-wider uppercase">
-                #BEAUTYBFF SPEAKS
-            </h2>
-        </div>
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-center text-stone-900 tracking-wider uppercase mb-6">#BEAUTYBFF SPEAKS</h2>
         
-        <!-- Reviews Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto">
-            <!-- Card 1 -->
-            <div class="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-7 border border-stone-200/80 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
-                <div>
-                    <!-- Header with Avatar, Name & Verified Badge -->
-                    <div class="flex items-center gap-3.5 mb-4">
-                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" alt="Sanjida Toma" class="w-12 h-12 rounded-full object-cover border-2 border-stone-150 shrink-0 shadow-2xs">
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                                <h3 class="font-extrabold text-stone-900 text-sm sm:text-base leading-tight">Sanjida Toma</h3>
-                                <svg width="18" height="18" viewBox="0 0 18 17" fill="none" class="shrink-0">
-                                    <path d="M6.50511 16.6685L5.0139 14.204L2.17794 13.6052L2.45564 10.7362L0.542969 8.58774L2.45564 6.43929L2.17794 3.57031L5.01479 2.97148L6.506 0.506104L9.16338 1.60747L11.8216 0.506104L13.3129 2.97148L16.1488 3.57031L15.8711 6.43929L17.7838 8.58774L15.8711 10.7362L16.1488 13.6052L13.312 14.204L11.8208 16.6694L9.16338 15.568L6.50511 16.6685ZM8.22579 11.0899L12.653 6.74921L12.0208 6.11886L8.22579 9.83968L6.30598 7.96789L5.67378 8.58774L8.22579 11.0899Z" fill="#3898EF"/>
-                                </svg>
+        <custom-testimonials class="testimonials custom-feels-good-layout">
+            <div class="custom-review-container">
+                <!-- Card 1 -->
+                <div class="custom-review-card">
+                    <div class="custom-review-header">
+                        <img src="{{ asset('assets/images/testimonial/customer-1.webp') }}" alt="Sanjida Toma" class="custom-avatar" />
+                        <div class="custom-review-person-name">
+                            <div class="author-name-text">
+                                <span>Sanjida</span>
+                                <span>Toma</span>
                             </div>
-                            <span class="text-[10px] text-stone-400 font-medium block">Verified Buyer</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="19" viewBox="0 0 18 17" fill="none">
+                                <path d="M6.50511 16.6685L5.0139 14.204L2.17794 13.6052L2.45564 10.7362L0.542969 8.58774L2.45564 6.43929L2.17794 3.57031L5.01479 2.97148L6.506 0.506104L9.16338 1.60747L11.8216 0.506104L13.3129 2.97148L16.1488 3.57031L15.8711 6.43929L17.7838 8.58774L15.8711 10.7362L16.1488 13.6052L13.312 14.204L11.8208 16.6694L9.16338 15.568L6.50511 16.6685ZM8.22579 11.0899L12.653 6.74921L12.0208 6.11886L8.22579 9.83968L6.30598 7.96789L5.67378 8.58774L8.22579 11.0899Z" fill="#3898EF"></path>
+                            </svg>
                         </div>
                     </div>
 
-                    <!-- Rating Stars -->
-                    <div class="flex items-center gap-1 mb-3 text-amber-400">
-                        @for($i = 0; $i < 5; $i++)
-                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-                        @endfor
+                    <div class="custom-review-rating">
+                        <span style="color: #ffc107; font-size: 1.25rem;">★★★★★</span>
                     </div>
 
-                    <!-- Review Text -->
-                    <p class="text-stone-700 text-xs sm:text-sm leading-relaxed italic mb-6">
-                        “I’m extremely satisfied with {{ getSetting('site_name', 'ShohojKena') }}. They always provide completely authentic products, and their delivery is impressively fast.”
-                    </p>
+                    <div class="custom-review-text">
+                        <p>“I’m extremely satisfied with OHSOGO. They always provide completely authentic products, and their delivery is impressively fast.”</p>
+                    </div>
+
+                    <div class="custom-review-product">
+                        <img src="{{ asset('assets/images/product-banner/or1.jpg') }}" alt="Product" class="custom-product-img" />
+                        <div class="custom-review-product-info">
+                            <p>Sanjida Recommends This Product</p>
+                            <a href="{{ route('products.index') }}" class="shop-now-btn">SHOP NOW &gt;&gt;</a>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Product Recommendation Bar -->
-                <div class="pt-4 border-t border-stone-150 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-[10px] text-stone-500 font-bold uppercase tracking-wider truncate mb-0.5">Sanjida Recommends</p>
-                        <a href="{{ route('products.index') }}" class="text-xs font-black text-rose-600 hover:text-rose-700 inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform uppercase tracking-wider">
-                            SHOP NOW &gt;&gt;
-                        </a>
+                <!-- Card 2 -->
+                <div class="custom-review-card">
+                    <div class="custom-review-header">
+                        <img src="{{ asset('assets/images/testimonial/customer-2.png') }}" alt="Shilpi Akhter" class="custom-avatar" />
+                        <div class="custom-review-person-name">
+                            <div class="author-name-text">
+                                <span>Shilpi</span>
+                                <span>Akhter</span>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="19" viewBox="0 0 18 17" fill="none">
+                                <path d="M6.50511 16.6685L5.0139 14.204L2.17794 13.6052L2.45564 10.7362L0.542969 8.58774L2.45564 6.43929L2.17794 3.57031L5.01479 2.97148L6.506 0.506104L9.16338 1.60747L11.8216 0.506104L13.3129 2.97148L16.1488 3.57031L15.8711 6.43929L17.7838 8.58774L15.8711 10.7362L16.1488 13.6052L13.312 14.204L11.8208 16.6694L9.16338 15.568L6.50511 16.6685ZM8.22579 11.0899L12.653 6.74921L12.0208 6.11886L8.22579 9.83968L6.30598 7.96789L5.67378 8.58774L8.22579 11.0899Z" fill="#3898EF"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="custom-review-rating">
+                        <span style="color: #ffc107; font-size: 1.25rem;">★★★★★</span>
+                    </div>
+
+                    <div class="custom-review-text">
+                        <p>“I've always received exceptional service from OHSOGO with the best prices, making it my top choice for all my beauty needs.”</p>
+                    </div>
+
+                    <div class="custom-review-product">
+                        <img src="{{ asset('assets/images/product-banner/or2.jpg') }}" alt="Product" class="custom-product-img" />
+                        <div class="custom-review-product-info">
+                            <p>Shilpi Recommends This Product</p>
+                            <a href="{{ route('products.index') }}" class="shop-now-btn">SHOP NOW &gt;&gt;</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="custom-review-card">
+                    <div class="custom-review-header">
+                        <img src="{{ asset('assets/images/testimonial/customer-3.png') }}" alt="Tawsia Ramy" class="custom-avatar" />
+                        <div class="custom-review-person-name">
+                            <div class="author-name-text">
+                                <span>Tawsia</span>
+                                <span>Ramy</span>
+                            </div>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="19" viewBox="0 0 18 17" fill="none">
+                                <path d="M6.50511 16.6685L5.0139 14.204L2.17794 13.6052L2.45564 10.7362L0.542969 8.58774L2.45564 6.43929L2.17794 3.57031L5.01479 2.97148L6.506 0.506104L9.16338 1.60747L11.8216 0.506104L13.3129 2.97148L16.1488 3.57031L15.8711 6.43929L17.7838 8.58774L15.8711 10.7362L16.1488 13.6052L13.312 14.204L11.8208 16.6694L9.16338 15.568L6.50511 16.6685ZM8.22579 11.0899L12.653 6.74921L12.0208 6.11886L8.22579 9.83968L6.30598 7.96789L5.67378 8.58774L8.22579 11.0899Z" fill="#3898EF"></path>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="custom-review-rating">
+                        <span style="color: #ffc107; font-size: 1.25rem;">★★★★★</span>
+                    </div>
+
+                    <div class="custom-review-text">
+                        <p>“OHSOGO is my go-to for exclusive brands and 100% original products that never disappoint.”</p>
+                    </div>
+
+                    <div class="custom-review-product">
+                        <img src="{{ asset('assets/images/product-banner/or3.jpg') }}" alt="Product" class="custom-product-img" />
+                        <div class="custom-review-product-info">
+                            <p>Tawsia Recommends This Product</p>
+                            <a href="{{ route('products.index') }}" class="shop-now-btn">SHOP NOW &gt;&gt;</a>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Card 2 -->
-            <div class="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-7 border border-stone-200/80 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
-                <div>
-                    <!-- Header with Avatar, Name & Verified Badge -->
-                    <div class="flex items-center gap-3.5 mb-4">
-                        <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&q=80" alt="Shilpi Akhter" class="w-12 h-12 rounded-full object-cover border-2 border-stone-150 shrink-0 shadow-2xs">
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                                <h3 class="font-extrabold text-stone-900 text-sm sm:text-base leading-tight">Shilpi Akhter</h3>
-                                <svg width="18" height="18" viewBox="0 0 18 17" fill="none" class="shrink-0">
-                                    <path d="M6.50511 16.6685L5.0139 14.204L2.17794 13.6052L2.45564 10.7362L0.542969 8.58774L2.45564 6.43929L2.17794 3.57031L5.01479 2.97148L6.506 0.506104L9.16338 1.60747L11.8216 0.506104L13.3129 2.97148L16.1488 3.57031L15.8711 6.43929L17.7838 8.58774L15.8711 10.7362L16.1488 13.6052L13.312 14.204L11.8208 16.6694L9.16338 15.568L6.50511 16.6685ZM8.22579 11.0899L12.653 6.74921L12.0208 6.11886L8.22579 9.83968L6.30598 7.96789L5.67378 8.58774L8.22579 11.0899Z" fill="#3898EF"/>
-                                </svg>
-                            </div>
-                            <span class="text-[10px] text-stone-400 font-medium block">Verified Buyer</span>
-                        </div>
-                    </div>
-
-                    <!-- Rating Stars -->
-                    <div class="flex items-center gap-1 mb-3 text-amber-400">
-                        @for($i = 0; $i < 5; $i++)
-                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-                        @endfor
-                    </div>
-
-                    <!-- Review Text -->
-                    <p class="text-stone-700 text-xs sm:text-sm leading-relaxed italic mb-6">
-                        “I've always received exceptional service from {{ getSetting('site_name', 'ShohojKena') }} with the best prices, making it my top choice for all my beauty needs.”
-                    </p>
-                </div>
-
-                <!-- Product Recommendation Bar -->
-                <div class="pt-4 border-t border-stone-150 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-[10px] text-stone-500 font-bold uppercase tracking-wider truncate mb-0.5">Shilpi Recommends</p>
-                        <a href="{{ route('products.index') }}" class="text-xs font-black text-rose-600 hover:text-rose-700 inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform uppercase tracking-wider">
-                            SHOP NOW &gt;&gt;
-                        </a>
-                    </div>
-                </div>
+            <div class="custom-testimonial-dots">
+                <span class="custom-dot active"></span>
+                <span class="custom-dot"></span>
+                <span class="custom-dot"></span>
             </div>
-
-            <!-- Card 3 -->
-            <div class="bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-7 border border-stone-200/80 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
-                <div>
-                    <!-- Header with Avatar, Name & Verified Badge -->
-                    <div class="flex items-center gap-3.5 mb-4">
-                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80" alt="Tawsia Ramy" class="w-12 h-12 rounded-full object-cover border-2 border-stone-150 shrink-0 shadow-2xs">
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                                <h3 class="font-extrabold text-stone-900 text-sm sm:text-base leading-tight">Tawsia Ramy</h3>
-                                <svg width="18" height="18" viewBox="0 0 18 17" fill="none" class="shrink-0">
-                                    <path d="M6.50511 16.6685L5.0139 14.204L2.17794 13.6052L2.45564 10.7362L0.542969 8.58774L2.45564 6.43929L2.17794 3.57031L5.01479 2.97148L6.506 0.506104L9.16338 1.60747L11.8216 0.506104L13.3129 2.97148L16.1488 3.57031L15.8711 6.43929L17.7838 8.58774L15.8711 10.7362L16.1488 13.6052L13.312 14.204L11.8208 16.6694L9.16338 15.568L6.50511 16.6685ZM8.22579 11.0899L12.653 6.74921L12.0208 6.11886L8.22579 9.83968L6.30598 7.96789L5.67378 8.58774L8.22579 11.0899Z" fill="#3898EF"/>
-                                </svg>
-                            </div>
-                            <span class="text-[10px] text-stone-400 font-medium block">Verified Buyer</span>
-                        </div>
-                    </div>
-
-                    <!-- Rating Stars -->
-                    <div class="flex items-center gap-1 mb-3 text-amber-400">
-                        @for($i = 0; $i < 5; $i++)
-                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-                        @endfor
-                    </div>
-
-                    <!-- Review Text -->
-                    <p class="text-stone-700 text-xs sm:text-sm leading-relaxed italic mb-6">
-                        “{{ getSetting('site_name', 'ShohojKena') }} is my go-to for exclusive brands and 100% original products that never disappoint.”
-                    </p>
-                </div>
-
-                <!-- Product Recommendation Bar -->
-                <div class="pt-4 border-t border-stone-150 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-[10px] text-stone-500 font-bold uppercase tracking-wider truncate mb-0.5">Tawsia Recommends</p>
-                        <a href="{{ route('products.index') }}" class="text-xs font-black text-rose-600 hover:text-rose-700 inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform uppercase tracking-wider">
-                            SHOP NOW &gt;&gt;
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
+        </custom-testimonials>
     </div>
 </section>
 
