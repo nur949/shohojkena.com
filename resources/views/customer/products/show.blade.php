@@ -577,66 +577,149 @@ function productPageData() {
  </div>
  @endif
 
- <!-- Tab 4: Reviews -->
- <div x-show="activeTab === 'reviews'" class="tab-content pt-6 sm:pt-8" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0">
- @if($product->reviews->count() > 0)
- <div class="space-y-4 mb-8 max-w-3xl">
- @foreach($product->reviews->where('status', true) as $review)
- <div class="border border-stone-200/80 rounded-2xl p-4 sm:p-5 bg-white shadow-2xs">
- <div class="flex items-center justify-between mb-2 gap-2">
- <div class="flex items-center gap-3">
- @if($review->user->avatar)
- <img src="{{ $review->user->avatar_url }}" alt="{{ $review->user->name }}" class="w-8 h-8 rounded-full object-cover border border-stone-150 shrink-0">
- @else
- <div class="w-8 h-8 rounded-full bg-rose-50 text-rose-600 font-bold flex items-center justify-center text-xs shrink-0 border border-rose-100">{{ strtoupper(substr($review->user->name, 0, 1)) }}</div>
- @endif
- <div>
- <p class="font-extrabold text-stone-800 text-xs sm:text-sm leading-tight">{{ $review->user->name }}</p>
- <p class="text-[10px] text-stone-400 mt-0.5">{{ $review->created_at->diffForHumans() }}</p>
- </div>
- </div>
- <div class="flex gap-0.5 shrink-0">
- @for($i = 1; $i <= 5; $i++)
- <svg width="12" height="12" fill="{{ $i <= $review->rating ? '#f59e0b' : '#e7e5e4' }}" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
- @endfor
- </div>
- </div>
- <p class="text-stone-600 text-xs sm:text-sm leading-relaxed mt-2">{{ $review->review }}</p>
- </div>
- @endforeach
- </div>
- @endif
+ <!-- Tab 4: Reviews (Ohsogo Layout) -->
+ <div x-show="activeTab === 'reviews'" class="tab-content pt-6 sm:pt-8" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-data="{ showReviewForm: false, currentRating: 5 }">
+ 
+   <!-- Product Review Summary & Review List Grid -->
+   <div class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-start mb-10">
+     <!-- Left: Overall Ratings Summary (Ohsogo style) -->
+     <div class="md:col-span-4 lg:col-span-3 bg-stone-50 border border-stone-200/80 rounded-2xl p-5 text-left">
+       <h2 class="text-lg sm:text-xl font-extrabold text-stone-900 mb-2">Customer Reviews</h2>
+       <div class="flex items-center gap-1 my-1.5 text-amber-400">
+         @php
+           $avgRatingVal = round($product->average_rating ?: 5, 1);
+         @endphp
+         @for($i = 1; $i <= 5; $i++)
+           <svg width="18" height="18" fill="{{ $i <= round($avgRatingVal) ? '#f59e0b' : '#e7e5e4' }}" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+         @endfor
+       </div>
+       <p class="text-stone-800 font-extrabold text-sm mb-0.5">{{ number_format($avgRatingVal, 2) }} out of 5</p>
+       <p class="text-stone-500 text-xs">Based on {{ $product->reviews->count() }} {{ Str::plural('review', $product->reviews->count()) }}</p>
+     </div>
 
- <!-- Add Review Form with Alpine star selector -->
- @auth
- <form action="{{ route('review.store') }}" method="POST" class="border border-stone-200/80 rounded-2xl p-4 sm:p-6 bg-white max-w-xl shadow-2xs" x-data="{ currentRating: 5 }">
- @csrf
- <input type="hidden" name="product_id" value="{{ $product->id }}">
- <h3 class="font-extrabold text-sm sm:text-base text-stone-900 mb-3">Write Your Valuable Review</h3>
- <div class="mb-4">
- <label class="label text-xs">Your Rating</label>
- <div class="flex gap-1.5">
- @for($i = 1; $i <= 5; $i++)
- <button type="button" @click="currentRating = {{ $i }}" class="star-btn hover:text-amber-400 p-1 transition-all active:scale-125 cursor-pointer" :class="currentRating >= {{ $i }} ? 'text-amber-400 scale-105' : 'text-stone-300'">
- <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
- </button>
- @endfor
+     <!-- Right: Customer Review Comments List -->
+     <div class="md:col-span-8 lg:col-span-9 space-y-4">
+       @if($product->reviews->where('status', true)->count() > 0)
+         @foreach($product->reviews->where('status', true) as $review)
+         <div class="border-b border-stone-200/80 pb-4 mb-4 last:border-b-0 last:pb-0 last:mb-0">
+           <div class="grid grid-cols-12 gap-3 sm:gap-4 items-start">
+             <!-- User Rating Info -->
+             <div class="col-span-5 sm:col-span-4 md:col-span-3 space-y-1">
+               <div class="flex gap-0.5 text-amber-400">
+                 @for($i = 1; $i <= 5; $i++)
+                   <svg width="13" height="13" fill="{{ $i <= $review->rating ? '#f59e0b' : '#e7e5e4' }}" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                 @endfor
+               </div>
+               <p class="text-[10px] text-stone-400 font-medium">{{ $review->created_at->format('m/d/Y') }}</p>
+               <div class="flex items-center gap-2 pt-1">
+                 @if($review->user && $review->user->avatar)
+                   <img src="{{ $review->user->avatar_url }}" alt="{{ $review->user->name }}" class="w-7 h-7 rounded-full object-cover border border-stone-200 shrink-0">
+                 @else
+                   <div class="w-7 h-7 rounded-full bg-stone-100 border border-stone-200 text-stone-600 font-extrabold flex items-center justify-center text-[10px] shrink-0">
+                     <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                   </div>
+                 @endif
+                 <p class="text-xs font-extrabold text-stone-800 truncate">{{ $review->user?->name ?? 'Customer' }}</p>
+               </div>
+             </div>
+
+             <!-- User Comment -->
+             <div class="col-span-7 sm:col-span-8 md:col-span-9">
+               <p class="text-stone-700 text-xs sm:text-sm leading-relaxed">{{ $review->review }}</p>
+             </div>
+           </div>
+         </div>
+         @endforeach
+       @else
+         <div class="bg-stone-50 border border-stone-200/80 rounded-2xl p-6 text-center text-stone-500 text-xs sm:text-sm">
+           No reviews yet for this product. Be the first to write a review!
+         </div>
+       @endif
+     </div>
+   </div>
+
+   <!-- Write Review Section (Ohsogo write-review accordion section) -->
+   <div class="border-t border-stone-200/80 pt-8 mt-6">
+     <div class="text-center mb-6">
+       <button type="button" 
+               @click="showReviewForm = !showReviewForm" 
+               class="bg-white hover:bg-stone-900 hover:text-white text-stone-900 font-extrabold uppercase text-xs tracking-wider px-8 py-3 rounded-full border-2 border-stone-900 transition-all shadow-2xs active:scale-95 cursor-pointer">
+         <span x-text="showReviewForm ? 'CANCEL REVIEW' : 'WRITE A REVIEW'"></span>
+       </button>
+     </div>
+
+     <!-- Toggleable Write Review Form -->
+     <div x-show="showReviewForm" 
+          x-transition:enter="transition ease-out duration-300"
+          x-transition:enter-start="opacity-0 -translate-y-4"
+          x-transition:enter-end="opacity-100 translate-y-0"
+          class="max-w-xl mx-auto bg-stone-50/80 border border-stone-200/90 rounded-2xl p-6 sm:p-8 shadow-xs"
+          x-cloak>
+       @auth
+         <form action="{{ route('review.store') }}" method="POST" class="space-y-4">
+           @csrf
+           <input type="hidden" name="product_id" value="{{ $product->id }}">
+           <input type="hidden" name="rating" :value="currentRating">
+
+           <h3 class="text-base sm:text-lg font-extrabold text-stone-900 text-center mb-4">Write Review</h3>
+
+           <!-- Rating -->
+           <div class="text-center space-y-1.5 mb-4">
+             <label class="text-xs font-bold text-stone-700 uppercase tracking-wider block">Rating</label>
+             <div class="flex items-center justify-center gap-2">
+               @for($i = 1; $i <= 5; $i++)
+               <button type="button" @click="currentRating = {{ $i }}" class="hover:scale-110 transition-transform active:scale-125 cursor-pointer p-1" :class="currentRating >= {{ $i }} ? 'text-amber-400' : 'text-stone-300'">
+                 <svg width="28" height="28" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+               </button>
+               @endfor
+             </div>
+           </div>
+
+           <!-- Review Content -->
+           <div>
+             <label class="text-xs font-bold text-stone-700 mb-1 block">Review Content</label>
+             <textarea name="review" rows="4" required class="w-full bg-white border border-stone-300 rounded-xl p-3 text-xs sm:text-sm text-stone-800 focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none transition-all" placeholder="Start writing here..."></textarea>
+           </div>
+
+           <!-- Display Name -->
+           <div>
+             <label class="text-xs font-bold text-stone-700 mb-1 block">Display Name</label>
+             <input type="text" value="{{ auth()->user()->name }}" readonly class="w-full bg-stone-100 border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-stone-700 cursor-not-allowed">
+           </div>
+
+           <!-- Email -->
+           <div>
+             <label class="text-xs font-bold text-stone-700 mb-1 block">Email Address</label>
+             <input type="email" value="{{ auth()->user()->email }}" readonly class="w-full bg-stone-100 border border-stone-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-stone-700 cursor-not-allowed">
+           </div>
+
+           <!-- Policy Text -->
+           <p class="text-[11px] text-stone-500 text-center leading-relaxed px-4 pt-1">
+             How we use your data: We'll only contact you about the review you left, and only if necessary.
+           </p>
+
+           <!-- Buttons -->
+           <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+             <button type="button" @click="showReviewForm = false" class="w-full sm:w-auto px-6 py-2.5 rounded-xl border border-stone-300 text-stone-700 font-extrabold text-xs hover:bg-stone-200 transition-colors cursor-pointer">
+               Cancel Review
+             </button>
+             <button type="submit" class="w-full sm:w-auto bg-stone-900 hover:bg-black text-white font-extrabold text-xs px-8 py-2.5 rounded-xl transition-all shadow-xs cursor-pointer">
+               Submit Review
+             </button>
+           </div>
+         </form>
+       @else
+         <div class="text-center py-4 space-y-3">
+           <p class="text-stone-700 text-xs sm:text-sm font-semibold">Please log in to submit your review.</p>
+           <a href="{{ route('login') }}" class="inline-flex bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs px-6 py-2.5 rounded-xl transition-colors shadow-xs">
+             Log In to Write Review
+           </a>
+         </div>
+       @endauth
+     </div>
+   </div>
  </div>
- <input type="hidden" name="rating" :value="currentRating">
- </div>
- <div class="mb-4">
- <label class="label text-xs">Your Review/Experience</label>
- <textarea name="review" rows="4" class="input text-xs sm:text-sm p-3" placeholder="What was your experience using this product?"></textarea>
- </div>
- <button type="submit" class="btn-primary btn-sm rounded-xl px-5 h-10 cursor-pointer">Submit Review</button>
- </form>
- @else
- <div class="border border-stone-200/80 rounded-2xl p-6 text-center bg-white max-w-xl shadow-2xs">
- <p class="text-stone-600 text-xs sm:text-sm mb-3">Please login to your account to submit a review.</p>
- <a href="{{ route('login') }}" class="btn-primary btn-sm rounded-xl px-5 inline-flex">Login </a>
- </div>
- @endauth
- </div>
+
  </div>
 
  <!-- Related products -->
