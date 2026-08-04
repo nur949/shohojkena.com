@@ -734,7 +734,119 @@
     </div>
   </div>
 </section>
-@endif
+<!-- Ohsogo Cloned SHOP BY INGREDIENTS Section (Fully Integrated) -->
+<section class="ingredients-section py-12 md:py-16 bg-white border-t border-stone-200/60 overflow-hidden"
+         x-data="{
+             activeIngredient: 'niacinamide',
+             ingredients: {
+                 'niacinamide': {
+                     title: 'NIACINAMIDE',
+                     img: '{{ asset('assets/images/product-banner/ind1.webp') }}',
+                     text: 'Niacinamide (Vitamin B3) helps control excess oil, minimize enlarged pores, and restore an even, radiant skin tone.',
+                     url: '{{ route('products.index', ['search' => 'Niacinamide']) }}'
+                 },
+                 'hyaluronic-acid': {
+                     title: 'HYALURONIC ACID',
+                     img: '{{ asset('assets/images/product-banner/ind2.webp') }}',
+                     text: 'Meet your skin\'s hydration MVP! It locks in moisture, smooths out fine lines, & gives you that lit dewy glow. Total skin game-changer!',
+                     url: '{{ route('products.index', ['search' => 'Hyaluronic']) }}'
+                 },
+                 'aha-bha-pha': {
+                     title: 'AHA BHA PHA',
+                     img: '{{ asset('assets/images/product-banner/ind3.webp') }}',
+                     text: 'This is your skincare dream team. They smooth skin, clear pores, & give you that fresh, lit-from-within glow. Get ready to slay!',
+                     url: '{{ route('products.index', ['search' => 'AHA']) }}'
+                 },
+                 'retinol': {
+                     title: 'RETINOL',
+                     img: '{{ asset('assets/images/product-banner/ind4.webp') }}',
+                     text: 'Your ticket to that youthful, glowing skin! It smooths fine lines, boosts collagen, and evens out your skin tone. Get ready for that flawless, fresh look!',
+                     url: '{{ route('products.index', ['search' => 'Retinol']) }}'
+                 },
+                 'alpha-arbutin': {
+                     title: 'ALPHA ARBUTIN',
+                     img: '{{ asset('assets/images/product-banner/ind5.jpg') }}',
+                     text: 'It is a game-changer! It fades dark spots, evens out your skin tone, and gives you that bright, flawless glow. Get ready to shine!',
+                     url: '{{ route('products.index', ['search' => 'Arbutin']) }}'
+                 }
+             }
+         }"
+>
+    <style>
+        .ingredient-card-box {
+            background-color: #c6e3c3;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        .ingredient-list-item h4 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.4;
+            color: #ffffff;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        @media (min-width: 768px) {
+            .ingredient-list-item h4 {
+                font-size: 1.6rem;
+            }
+        }
+        .ingredient-list-item.active h4 {
+            color: #111111 !important;
+            font-weight: 900;
+            transform: translateX(4px);
+        }
+        .ingredient-desc-text {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #212326;
+            font-weight: 500;
+        }
+    </style>
+
+    <div class="container-app">
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-center text-stone-900 tracking-wider uppercase mb-8 md:mb-12">
+            SHOP BY INGREDIENTS
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-10 items-stretch">
+            <!-- Left Side Image -->
+            <div class="flex items-center justify-center bg-stone-50 rounded-2xl p-4 border border-stone-150">
+                <img :src="ingredients[activeIngredient].img" 
+                     :alt="ingredients[activeIngredient].title" 
+                     class="w-full max-h-[440px] object-cover rounded-xl shadow-md transition-all duration-500 ease-out transform"
+                />
+            </div>
+
+            <!-- Right Side Card & Content -->
+            <div class="ingredient-card-box p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
+                <!-- Ingredients List -->
+                <ul class="space-y-3 sm:space-y-4">
+                    <template x-for="(item, key) in ingredients" :key="key">
+                        <li class="ingredient-list-item select-none cursor-pointer"
+                            :class="{ 'active': activeIngredient === key }"
+                            @click="activeIngredient = key"
+                            @mouseenter="activeIngredient = key"
+                        >
+                            <h4 x-text="item.title" class="hover:text-stone-950"></h4>
+                        </li>
+                    </template>
+                </ul>
+
+                <!-- Description & Collection Link -->
+                <div class="mt-6 pt-6 border-t border-stone-400/30">
+                    <p class="ingredient-desc-text mb-6 transition-all duration-300" x-text="ingredients[activeIngredient].text"></p>
+                    <a :href="ingredients[activeIngredient].url"
+                       class="inline-block bg-stone-950 hover:bg-black text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider py-3.5 px-7 rounded-xl transition-all shadow-md active:scale-95">
+                        VIEW COLLECTION &gt;&gt;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
 <!-- Exact Ohsogo Cloned #BEAUTYBFF SPEAKS Testimonial Section (Database Integrated) -->
 <section class="beautybff-testimonial-section py-12 md:py-16 bg-stone-50/50 border-t border-b border-stone-200/60 overflow-hidden">
