@@ -79,7 +79,7 @@ class HomeController extends Controller
  $bodyHairComboPrice = round($bodyHairDisplayPrice * 0.80); // 20% combo savings
 
         // Fetch all customer reviews across the site with real DB reviews first (cached for 30 min)
-        $customerReviews = Cache::remember('home_customer_reviews_v3', 1800, function() {
+        $customerReviews = Cache::remember('home_customer_reviews_v4', 1800, function() {
             $dbReviews = \App\Models\Review::with(['user', 'product.images'])
                 ->where('status', true)
                 ->latest()
@@ -125,6 +125,13 @@ class HomeController extends Controller
                 return $dbReviews;
             }
 
+            // Get top active products from current ShohojKena DB to link real products
+            $realProducts = \App\Models\Product::active()->take(3)->get();
+            $p1 = $realProducts[0] ?? null;
+            $p2 = $realProducts[1] ?? null;
+            $p3 = $realProducts[2] ?? null;
+            $siteName = getSetting('site_name', 'ShohojKena');
+
             $defaultReviews = collect([
                 [
                     'id' => 'd1',
@@ -133,10 +140,10 @@ class HomeController extends Controller
                     'last_name' => 'Toma',
                     'avatar' => asset('assets/images/testimonial/customer-1.webp'),
                     'rating' => 5,
-                    'text' => 'I’m extremely satisfied with ' . getSetting('site_name', 'ShohojKena') . '. They always provide completely authentic products, and their delivery is impressively fast.',
-                    'product_name' => 'Authentic Beauty Pack',
-                    'product_url' => route('products.index'),
-                    'product_image' => asset('assets/images/product-banner/or1.jpg'),
+                    'text' => 'I’m extremely satisfied with ' . $siteName . '. They always provide 100% authentic products, and their delivery is impressively fast.',
+                    'product_name' => $p1?->name ?? 'Pomegranate Peeling Gel',
+                    'product_url' => $p1 ? route('product.show', $p1->slug) : route('products.index'),
+                    'product_image' => $p1?->primary_image_url ?? asset('assets/images/product-banner/or1.jpg'),
                     'date' => 'Recently',
                     'is_real' => false,
                 ],
@@ -147,10 +154,10 @@ class HomeController extends Controller
                     'last_name' => 'Akhter',
                     'avatar' => asset('assets/images/testimonial/customer-2.png'),
                     'rating' => 5,
-                    'text' => 'I\'ve always received exceptional service from ' . getSetting('site_name', 'ShohojKena') . ' with the best prices, making it my top choice for all my beauty needs.',
-                    'product_name' => 'Glowing Skin Pack',
-                    'product_url' => route('products.index'),
-                    'product_image' => asset('assets/images/product-banner/or2.jpg'),
+                    'text' => 'I\'ve always received exceptional service from ' . $siteName . ' with the best prices, making it my top choice for all my beauty needs.',
+                    'product_name' => $p2?->name ?? 'Acne Oil Control Cleansing Foam',
+                    'product_url' => $p2 ? route('product.show', $p2->slug) : route('products.index'),
+                    'product_image' => $p2?->primary_image_url ?? asset('assets/images/product-banner/or2.jpg'),
                     'date' => 'Recently',
                     'is_real' => false,
                 ],
@@ -161,10 +168,10 @@ class HomeController extends Controller
                     'last_name' => 'Ramy',
                     'avatar' => asset('assets/images/testimonial/customer-3.png'),
                     'rating' => 5,
-                    'text' => getSetting('site_name', 'ShohojKena') . ' is my go-to for exclusive brands and 100% original products that never disappoint.',
-                    'product_name' => 'Hair Care Serum Pack',
-                    'product_url' => route('products.index'),
-                    'product_image' => asset('assets/images/product-banner/or3.jpg'),
+                    'text' => $siteName . ' is my go-to for exclusive brands and 100% original products that never disappoint.',
+                    'product_name' => $p3?->name ?? 'Collagen Essence Toner',
+                    'product_url' => $p3 ? route('product.show', $p3->slug) : route('products.index'),
+                    'product_image' => $p3?->primary_image_url ?? asset('assets/images/product-banner/or3.jpg'),
                     'date' => 'Recently',
                     'is_real' => false,
                 ]
