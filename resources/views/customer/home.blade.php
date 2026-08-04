@@ -736,7 +736,7 @@
 </section>
 @endif
 
-<!-- Exact Ohsogo Cloned #BEAUTYBFF SPEAKS Testimonial Section -->
+<!-- Exact Ohsogo Cloned #BEAUTYBFF SPEAKS Testimonial Section (Database Integrated) -->
 <section class="beautybff-testimonial-section py-12 md:py-16 bg-stone-50/50 border-t border-b border-stone-200/60 overflow-hidden">
     <style>
         custom-testimonials {
@@ -828,7 +828,7 @@
             width: 60px; 
             height: 60px;
             border-radius: 8px;
-            object-fit: contain;
+            object-fit: cover;
         }
         .custom-review-product-info p {
             margin-bottom: 4px;
@@ -873,14 +873,14 @@
         
         <custom-testimonials class="testimonials custom-feels-good-layout">
             <div class="custom-review-container">
-                <!-- Card 1 -->
+                @foreach($customerReviews as $review)
                 <div class="custom-review-card">
                     <div class="custom-review-header">
-                        <img src="{{ asset('assets/images/testimonial/customer-1.webp') }}" alt="Sanjida Toma" class="custom-avatar" />
+                        <img src="{{ $review['avatar'] }}" alt="{{ $review['full_name'] }}" class="custom-avatar" onerror="this.onerror=null; this.src='{{ asset('assets/images/testimonial/customer-1.webp') }}';" />
                         <div class="custom-review-person-name">
                             <div class="author-name-text">
-                                <span>Sanjida</span>
-                                <span>Toma</span>
+                                <span>{{ $review['first_name'] }}</span>
+                                <span>{{ $review['last_name'] }}</span>
                             </div>
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="19" viewBox="0 0 18 17" fill="none">
                                 <path d="M6.50511 16.6685L5.0139 14.204L2.17794 13.6052L2.45564 10.7362L0.542969 8.58774L2.45564 6.43929L2.17794 3.57031L5.01479 2.97148L6.506 0.506104L9.16338 1.60747L11.8216 0.506104L13.3129 2.97148L16.1488 3.57031L15.8711 6.43929L17.7838 8.58774L15.8711 10.7362L16.1488 13.6052L13.312 14.204L11.8208 16.6694L9.16338 15.568L6.50511 16.6685ZM8.22579 11.0899L12.653 6.74921L12.0208 6.11886L8.22579 9.83968L6.30598 7.96789L5.67378 8.58774L8.22579 11.0899Z" fill="#3898EF"></path>
@@ -889,91 +889,32 @@
                     </div>
 
                     <div class="custom-review-rating">
-                        <span style="color: #ffc107; font-size: 1.25rem;">★★★★★</span>
+                        <span style="color: #ffc107; font-size: 1.25rem;">
+                            @for($i = 1; $i <= 5; $i++)
+                                {{ $i <= $review['rating'] ? '★' : '☆' }}
+                            @endfor
+                        </span>
                     </div>
 
                     <div class="custom-review-text">
-                        <p>“I’m extremely satisfied with OHSOGO. They always provide completely authentic products, and their delivery is impressively fast.”</p>
+                        <p>“{{ $review['text'] }}”</p>
                     </div>
 
                     <div class="custom-review-product">
-                        <img src="{{ asset('assets/images/product-banner/or1.jpg') }}" alt="Product" class="custom-product-img" />
-                        <div class="custom-review-product-info">
-                            <p>Sanjida Recommends This Product</p>
-                            <a href="{{ route('products.index') }}" class="shop-now-btn">SHOP NOW &gt;&gt;</a>
+                        <img src="{{ $review['product_image'] }}" alt="{{ $review['product_name'] }}" class="custom-product-img" onerror="this.onerror=null; this.src='{{ asset('assets/images/product-banner/or1.jpg') }}';" />
+                        <div class="custom-review-product-info min-w-0">
+                            <p class="truncate">{{ $review['first_name'] }} Recommends This Product</p>
+                            <a href="{{ $review['product_url'] }}" class="shop-now-btn">SHOP NOW &gt;&gt;</a>
                         </div>
                     </div>
                 </div>
-
-                <!-- Card 2 -->
-                <div class="custom-review-card">
-                    <div class="custom-review-header">
-                        <img src="{{ asset('assets/images/testimonial/customer-2.png') }}" alt="Shilpi Akhter" class="custom-avatar" />
-                        <div class="custom-review-person-name">
-                            <div class="author-name-text">
-                                <span>Shilpi</span>
-                                <span>Akhter</span>
-                            </div>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="19" viewBox="0 0 18 17" fill="none">
-                                <path d="M6.50511 16.6685L5.0139 14.204L2.17794 13.6052L2.45564 10.7362L0.542969 8.58774L2.45564 6.43929L2.17794 3.57031L5.01479 2.97148L6.506 0.506104L9.16338 1.60747L11.8216 0.506104L13.3129 2.97148L16.1488 3.57031L15.8711 6.43929L17.7838 8.58774L15.8711 10.7362L16.1488 13.6052L13.312 14.204L11.8208 16.6694L9.16338 15.568L6.50511 16.6685ZM8.22579 11.0899L12.653 6.74921L12.0208 6.11886L8.22579 9.83968L6.30598 7.96789L5.67378 8.58774L8.22579 11.0899Z" fill="#3898EF"></path>
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div class="custom-review-rating">
-                        <span style="color: #ffc107; font-size: 1.25rem;">★★★★★</span>
-                    </div>
-
-                    <div class="custom-review-text">
-                        <p>“I've always received exceptional service from OHSOGO with the best prices, making it my top choice for all my beauty needs.”</p>
-                    </div>
-
-                    <div class="custom-review-product">
-                        <img src="{{ asset('assets/images/product-banner/or2.jpg') }}" alt="Product" class="custom-product-img" />
-                        <div class="custom-review-product-info">
-                            <p>Shilpi Recommends This Product</p>
-                            <a href="{{ route('products.index') }}" class="shop-now-btn">SHOP NOW &gt;&gt;</a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Card 3 -->
-                <div class="custom-review-card">
-                    <div class="custom-review-header">
-                        <img src="{{ asset('assets/images/testimonial/customer-3.png') }}" alt="Tawsia Ramy" class="custom-avatar" />
-                        <div class="custom-review-person-name">
-                            <div class="author-name-text">
-                                <span>Tawsia</span>
-                                <span>Ramy</span>
-                            </div>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="19" viewBox="0 0 18 17" fill="none">
-                                <path d="M6.50511 16.6685L5.0139 14.204L2.17794 13.6052L2.45564 10.7362L0.542969 8.58774L2.45564 6.43929L2.17794 3.57031L5.01479 2.97148L6.506 0.506104L9.16338 1.60747L11.8216 0.506104L13.3129 2.97148L16.1488 3.57031L15.8711 6.43929L17.7838 8.58774L15.8711 10.7362L16.1488 13.6052L13.312 14.204L11.8208 16.6694L9.16338 15.568L6.50511 16.6685ZM8.22579 11.0899L12.653 6.74921L12.0208 6.11886L8.22579 9.83968L6.30598 7.96789L5.67378 8.58774L8.22579 11.0899Z" fill="#3898EF"></path>
-                            </svg>
-                        </div>
-                    </div>
-
-                    <div class="custom-review-rating">
-                        <span style="color: #ffc107; font-size: 1.25rem;">★★★★★</span>
-                    </div>
-
-                    <div class="custom-review-text">
-                        <p>“OHSOGO is my go-to for exclusive brands and 100% original products that never disappoint.”</p>
-                    </div>
-
-                    <div class="custom-review-product">
-                        <img src="{{ asset('assets/images/product-banner/or3.jpg') }}" alt="Product" class="custom-product-img" />
-                        <div class="custom-review-product-info">
-                            <p>Tawsia Recommends This Product</p>
-                            <a href="{{ route('products.index') }}" class="shop-now-btn">SHOP NOW &gt;&gt;</a>
-                        </div>
-                    </div>
-                </div>
+                @endforeach
             </div>
 
             <div class="custom-testimonial-dots">
-                <span class="custom-dot active"></span>
-                <span class="custom-dot"></span>
-                <span class="custom-dot"></span>
+                @foreach($customerReviews->take(5) as $idx => $dot)
+                    <span class="custom-dot {{ $loop->first ? 'active' : '' }}"></span>
+                @endforeach
             </div>
         </custom-testimonials>
     </div>

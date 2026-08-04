@@ -79,74 +79,101 @@ class HomeController extends Controller
  $bodyHairComboPrice = round($bodyHairDisplayPrice * 0.80); // 20% combo savings
 
         // Fetch all customer reviews across the site with real DB reviews first (cached for 30 min)
-        $customerReviews = Cache::remember('home_customer_reviews_v2', 1800, function() {
+        $customerReviews = Cache::remember('home_customer_reviews_v3', 1800, function() {
             $dbReviews = \App\Models\Review::with(['user', 'product.images'])
+                ->where('status', true)
                 ->latest()
                 ->take(15)
                 ->get()
-                ->map(function ($rev) {
+                ->map(function ($rev, $idx) {
+                    $fullName = trim($rev->user?->name ?? 'Verified Customer');
+                    $nameParts = explode(' ', $fullName, 2);
+                    $firstName = $nameParts[0] ?? 'Verified';
+                    $lastName = $nameParts[1] ?? 'Customer';
+
+                    $defaultAvatars = [
+                        asset('assets/images/testimonial/customer-1.webp'),
+                        asset('assets/images/testimonial/customer-2.png'),
+                        asset('assets/images/testimonial/customer-3.png'),
+                    ];
+                    $defaultProdImgs = [
+                        asset('assets/images/product-banner/or1.jpg'),
+                        asset('assets/images/product-banner/or2.jpg'),
+                        asset('assets/images/product-banner/or3.jpg'),
+                    ];
+
+                    $avatarUrl = ($rev->user && $rev->user->avatar) ? $rev->user->avatar_url : ($defaultAvatars[$idx % 3]);
+                    $productImgUrl = $rev->product?->primary_image_url ?? ($defaultProdImgs[$idx % 3]);
+
                     return [
                         'id' => $rev->id,
-                        'name' => $rev->user?->name ?? 'Verified Customer',
+                        'full_name' => $fullName,
+                        'first_name' => $firstName,
+                        'last_name' => $lastName,
+                        'avatar' => $avatarUrl,
                         'rating' => $rev->rating ?? 5,
                         'text' => $rev->review,
-                        'product_name' => $rev->product?->name ?? 'ShohojKena Product',
+                        'product_name' => $rev->product?->name ?? 'Beauty Product',
                         'product_url' => $rev->product ? route('product.show', $rev->product->slug) : route('products.index'),
-                        'product_image' => $rev->product?->primary_image_url ?? 'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?fm=webp&q=70&w=150&fit=crop',
+                        'product_image' => $productImgUrl,
                         'date' => $rev->created_at ? $rev->created_at->diffForHumans() : 'Recently',
                         'is_real' => true,
                     ];
                 });
 
+            if ($dbReviews->count() >= 3) {
+                return $dbReviews;
+            }
+
             $defaultReviews = collect([
                 [
                     'id' => 'd1',
-                    'name' => 'Tasnim N.',
+                    'full_name' => 'Sanjida Toma',
+                    'first_name' => 'Sanjida',
+                    'last_name' => 'Toma',
+                    'avatar' => asset('assets/images/testimonial/customer-1.webp'),
                     'rating' => 5,
-                    'text' => "I've been using this product, and this is my second time finishing it. I'm thrilled with how well it worked on my hair! I highly recommend this product!",
-                    'product_name' => 'Legend Hair Tonic Extra',
+                    'text' => 'I’m extremely satisfied with ' . getSetting('site_name', 'ShohojKena') . '. They always provide completely authentic products, and their delivery is impressively fast.',
+                    'product_name' => 'Authentic Beauty Pack',
                     'product_url' => route('products.index'),
-                    'product_image' => 'https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?fm=webp&q=70&w=150&fit=crop',
-                    'date' => '2 days ago',
+                    'product_image' => asset('assets/images/product-banner/or1.jpg'),
+                    'date' => 'Recently',
                     'is_real' => false,
                 ],
                 [
                     'id' => 'd2',
-                    'name' => 'Tanzina R.',
-                    'rating' => 4,
-                    'text' => "I used this hair oil for like a month only. It literally worked so amazingly to be honest. My hair was pretty damaged but after using it, hair damaging, hair fall and dandruff etc too gone off pretty fast.",
-                    'product_name' => 'Hair Growth Serum & Oil',
+                    'full_name' => 'Shilpi Akhter',
+                    'first_name' => 'Shilpi',
+                    'last_name' => 'Akhter',
+                    'avatar' => asset('assets/images/testimonial/customer-2.png'),
+                    'rating' => 5,
+                    'text' => 'I\'ve always received exceptional service from ' . getSetting('site_name', 'ShohojKena') . ' with the best prices, making it my top choice for all my beauty needs.',
+                    'product_name' => 'Glowing Skin Pack',
                     'product_url' => route('products.index'),
-                    'product_image' => 'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?fm=webp&q=70&w=150&fit=crop',
-                    'date' => '3 days ago',
+                    'product_image' => asset('assets/images/product-banner/or2.jpg'),
+                    'date' => 'Recently',
                     'is_real' => false,
                 ],
                 [
                     'id' => 'd3',
-                    'name' => 'Bithi B.',
+                    'full_name' => 'Tawsia Ramy',
+                    'first_name' => 'Tawsia',
+                    'last_name' => 'Ramy',
+                    'avatar' => asset('assets/images/testimonial/customer-3.png'),
                     'rating' => 5,
-                    'text' => "Trust me my hair was freezy rough and I had dandruff. I was facing serious hairfall problem. By the grace of Allah it helped me a lot to minimize all those hair problems. I just love the serum.",
-                    'product_name' => 'Organic Hair Repair Serum',
+                    'text' => getSetting('site_name', 'ShohojKena') . ' is my go-to for exclusive brands and 100% original products that never disappoint.',
+                    'product_name' => 'Hair Care Serum Pack',
                     'product_url' => route('products.index'),
-                    'product_image' => 'https://images.unsplash.com/photo-1556228720-195a672e8a03?fm=webp&q=70&w=150&fit=crop',
-                    'date' => '5 days ago',
-                    'is_real' => false,
-                ],
-                [
-                    'id' => 'd4',
-                    'name' => 'Stella G.',
-                    'rating' => 5,
-                    'text' => "This hair serum and oil is so good. Request you keep the same quality also in future. I recommend this combo for better hair treatment.",
-                    'product_name' => 'Combo Hair Care Pack',
-                    'product_url' => route('products.index'),
-                    'product_image' => 'https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?fm=webp&q=70&w=150&fit=crop',
-                    'date' => '1 week ago',
+                    'product_image' => asset('assets/images/product-banner/or3.jpg'),
+                    'date' => 'Recently',
                     'is_real' => false,
                 ]
             ]);
 
-            return $dbReviews->concat($defaultReviews);
+            $needed = 3 - $dbReviews->count();
+            return $dbReviews->concat($defaultReviews->slice(0, $needed));
         });
+
 
         // Fetch Targeted Beauty Care Products for Interactive Scanner (cached for 30 min)
         $scannerData = Cache::remember('home_scanner_products_v2', 1800, function() {
