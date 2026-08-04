@@ -78,13 +78,14 @@ class HomeController extends Controller
  });
  $bodyHairComboPrice = round($bodyHairDisplayPrice * 0.80); // 20% combo savings
 
-        // Fetch all customer reviews across the site with real DB reviews first (cached for 30 min)
-        $customerReviews = Cache::remember('home_customer_reviews_v7', 1800, function() {
+        // Fetch all customer reviews across the site with real DB reviews first (cached for 15 min)
+        $customerReviews = Cache::remember('home_customer_reviews_db_v1', 900, function() {
             $bdGirlAvatars = [];
             for ($i = 1; $i <= 20; $i++) {
                 $bdGirlAvatars[] = asset("assets/images/testimonial/bd_girls/girl_{$i}.jpg");
             }
 
+            // Fetch active database reviews
             $dbReviews = \App\Models\Review::with(['user', 'product.images'])
                 ->where('status', true)
                 ->latest()
@@ -96,7 +97,11 @@ class HomeController extends Controller
                     $firstName = $nameParts[0] ?? 'Verified';
                     $lastName = $nameParts[1] ?? 'Customer';
 
-                    $avatarUrl = ($rev->user && $rev->user->avatar) ? $rev->user->avatar_url : ($bdGirlAvatars[$idx % count($bdGirlAvatars)]);
+                    // Dynamic Database Avatar: uses uploaded user avatar from DB if present, else fallback to BD girl avatar
+                    $hasUserAvatar = $rev->user && !empty($rev->user->avatar);
+                    $avatarUrl = $hasUserAvatar ? $rev->user->avatar_url : ($bdGirlAvatars[$idx % count($bdGirlAvatars)]);
+                    
+                    // Dynamic Database Product Image
                     $productImgUrl = $rev->product?->primary_image_url ?? asset('assets/images/product-banner/or1.jpg');
 
                     return [
@@ -119,10 +124,9 @@ class HomeController extends Controller
                 return $dbReviews;
             }
 
-            // Get active products from current ShohojKena DB
+            // Get active products from current ShohojKena DB to populate fallback authentic reviews
             $realProducts = \App\Models\Product::active()->take(20)->get();
             $siteName = getSetting('site_name', 'ShohojKena');
-
             $avatarsList = $bdGirlAvatars;
 
             $rawReviews = [
