@@ -22,9 +22,9 @@ class AppServiceProvider extends ServiceProvider
  */
  public function boot(): void
  {
- if (config('app.env') === 'production') {
- \Illuminate\Support\Facades\URL::forceScheme('https');
- }
+        if (config('app.env') === 'production' && !in_array(request()->getHost(), ['127.0.0.1', 'localhost'])) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
 
  // 1. Global Web Rate Limiter (prevents scrapers and page flooding)
  RateLimiter::for('global', function (Request $request) {
