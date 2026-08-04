@@ -1069,15 +1069,6 @@
                 </div>
                 @endforeach
             </div>
-
-            <!-- Dots Pagination -->
-            <div class="custom-testimonial-dots">
-                @for($idx = 0; $idx < ceil(count($customerReviews) / 3); $idx++)
-                    <span class="custom-dot" 
-                          :class="scrollIndex === {{ $idx }} ? 'active' : ''"
-                          @click="scrollToIndex({{ $idx }})"></span>
-                @endfor
-            </div>
         </custom-testimonials>
     </div>
 </section>
