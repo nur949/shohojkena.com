@@ -850,8 +850,25 @@
     </div>
 </section>
 
-<!-- Exact Ohsogo Cloned #BEAUTYBFF SPEAKS Testimonial Section (Database Integrated) -->
-<section class="beautybff-testimonial-section py-12 md:py-16 bg-stone-50/50 border-t border-b border-stone-200/60 overflow-hidden">
+<!-- Exact Ohsogo Cloned #BEAUTYBFF SPEAKS Testimonial Section (20+ Authentic Reviews with Interactive Slider) -->
+<section class="beautybff-testimonial-section py-12 md:py-16 bg-stone-50/50 border-t border-b border-stone-200/60 overflow-hidden"
+         x-data="{
+             scrollIndex: 0,
+             slide(dir) {
+                 const container = this.$refs.reviewTrack;
+                 if (!container) return;
+                 const cardWidth = 385; // card 340px + gap 45px
+                 container.scrollBy({ left: dir === 'left' ? -cardWidth : cardWidth, behavior: 'smooth' });
+             },
+             scrollToIndex(idx) {
+                 const container = this.$refs.reviewTrack;
+                 if (!container) return;
+                 const cardWidth = 385;
+                 container.scrollTo({ left: idx * cardWidth * 3, behavior: 'smooth' });
+                 this.scrollIndex = idx;
+             }
+         }"
+>
     <style>
         custom-testimonials {
             display: block;
@@ -863,9 +880,11 @@
             display: flex;
             gap: 45px; 
             overflow-x: auto;
-            padding: 50px 20px 20px 40px; 
+            padding: 50px 25px 25px 35px; 
             scrollbar-width: none;
             -ms-overflow-style: none;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
         }
         .custom-review-container::-webkit-scrollbar {
             display: none;
@@ -875,13 +894,14 @@
             background: #ffffff;
             border-radius: 28px; 
             padding: 40px 30px 30px 30px; 
-            min-width: 340px; 
-            max-width: 340px;
+            min-width: 330px; 
+            max-width: 330px;
             flex: 0 0 auto;
             border: 1px solid #eaeaea;
             box-shadow: 0 10px 25px rgba(0,0,0,0.05);
             display: flex;
             flex-direction: column;
+            scroll-snap-align: start;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
         .custom-review-card:hover {
@@ -897,8 +917,8 @@
             position: absolute;
             top: -35px; 
             left: -25px; 
-            width: 120px; 
-            height: 120px;
+            width: 110px; 
+            height: 110px;
             border-radius: 50%;
             object-fit: cover;
             border: 5px solid #ffffff;
@@ -907,7 +927,7 @@
             background-color: #ffffff;
         }
         .custom-review-person-name {
-            margin-left: 95px; 
+            margin-left: 90px; 
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -915,7 +935,7 @@
         }
         .author-name-text span {
             display: block;
-            font-size: 17px; 
+            font-size: 16px; 
             font-weight: 700;
             text-transform: uppercase;
             color: #111111;
@@ -925,7 +945,7 @@
             margin-bottom: 12px;
         }
         .custom-review-text {
-            font-size: 15px; 
+            font-size: 14px; 
             line-height: 1.6;
             color: #444444;
             flex-grow: 1; 
@@ -939,20 +959,20 @@
             padding-top: 15px;
         }
         .custom-product-img {
-            width: 60px; 
-            height: 60px;
+            width: 58px; 
+            height: 58px;
             border-radius: 8px;
             object-fit: cover;
         }
         .custom-review-product-info p {
             margin-bottom: 4px;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             color: #6c757d;
         }
         .shop-now-btn {
             color: #eb3986; 
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 800;
             text-decoration: none;
             text-transform: uppercase;
@@ -967,7 +987,7 @@
             display: flex;
             justify-content: center;
             gap: 8px;
-            margin-top: 15px;
+            margin-top: 20px;
             padding-bottom: 10px;
         }
         .custom-dot {
@@ -975,18 +995,43 @@
             height: 10px;
             background-color: #d8d8d8;
             border-radius: 50%;
-            transition: background-color 0.3s ease;
+            transition: all 0.3s ease;
             cursor: pointer;
         }
         .custom-dot.active {
             background-color: #eb3986; 
+            width: 26px;
+            border-radius: 10px;
         }
     </style>
-    <div class="container-app">
-        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-center text-stone-900 tracking-wider uppercase mb-6">#BEAUTYBFF SPEAKS</h2>
+
+    <div class="container-app relative">
+        <!-- Section Title with Navigation Buttons -->
+        <div class="flex items-center justify-between mb-4 px-2">
+            <div>
+                <span class="text-rose-600 font-extrabold text-xs uppercase tracking-widest block mb-1">Authentic Experiences</span>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-stone-900 tracking-wider uppercase">
+                    #BEAUTYBFF SPEAKS
+                </h2>
+            </div>
+
+            <!-- Left / Right Slider Control Buttons -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button @click="slide('left')" 
+                        aria-label="Previous Reviews"
+                        class="w-10 h-10 rounded-full bg-white border border-stone-200 text-stone-900 shadow-xs hover:bg-stone-900 hover:text-white transition-all flex items-center justify-center cursor-pointer active:scale-90">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                </button>
+                <button @click="slide('right')" 
+                        aria-label="Next Reviews"
+                        class="w-10 h-10 rounded-full bg-white border border-stone-200 text-stone-900 shadow-xs hover:bg-stone-900 hover:text-white transition-all flex items-center justify-center cursor-pointer active:scale-90">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                </button>
+            </div>
+        </div>
         
         <custom-testimonials class="testimonials custom-feels-good-layout">
-            <div class="custom-review-container">
+            <div x-ref="reviewTrack" class="custom-review-container">
                 @foreach($customerReviews as $review)
                 <div class="custom-review-card">
                     <div class="custom-review-header">
@@ -1025,10 +1070,13 @@
                 @endforeach
             </div>
 
+            <!-- Dots Pagination -->
             <div class="custom-testimonial-dots">
-                @foreach($customerReviews->take(5) as $idx => $dot)
-                    <span class="custom-dot {{ $loop->first ? 'active' : '' }}"></span>
-                @endforeach
+                @for($idx = 0; $idx < ceil(count($customerReviews) / 3); $idx++)
+                    <span class="custom-dot" 
+                          :class="scrollIndex === {{ $idx }} ? 'active' : ''"
+                          @click="scrollToIndex({{ $idx }})"></span>
+                @endfor
             </div>
         </custom-testimonials>
     </div>

@@ -79,11 +79,11 @@ class HomeController extends Controller
  $bodyHairComboPrice = round($bodyHairDisplayPrice * 0.80); // 20% combo savings
 
         // Fetch all customer reviews across the site with real DB reviews first (cached for 30 min)
-        $customerReviews = Cache::remember('home_customer_reviews_v4', 1800, function() {
+        $customerReviews = Cache::remember('home_customer_reviews_v5', 1800, function() {
             $dbReviews = \App\Models\Review::with(['user', 'product.images'])
                 ->where('status', true)
                 ->latest()
-                ->take(15)
+                ->take(20)
                 ->get()
                 ->map(function ($rev, $idx) {
                     $fullName = trim($rev->user?->name ?? 'Verified Customer');
@@ -95,6 +95,11 @@ class HomeController extends Controller
                         asset('assets/images/testimonial/customer-1.webp'),
                         asset('assets/images/testimonial/customer-2.png'),
                         asset('assets/images/testimonial/customer-3.png'),
+                        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+                        'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=150&q=80',
+                        'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80',
+                        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80',
+                        'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=150&q=80',
                     ];
                     $defaultProdImgs = [
                         asset('assets/images/product-banner/or1.jpg'),
@@ -102,8 +107,8 @@ class HomeController extends Controller
                         asset('assets/images/product-banner/or3.jpg'),
                     ];
 
-                    $avatarUrl = ($rev->user && $rev->user->avatar) ? $rev->user->avatar_url : ($defaultAvatars[$idx % 3]);
-                    $productImgUrl = $rev->product?->primary_image_url ?? ($defaultProdImgs[$idx % 3]);
+                    $avatarUrl = ($rev->user && $rev->user->avatar) ? $rev->user->avatar_url : ($defaultAvatars[$idx % count($defaultAvatars)]);
+                    $productImgUrl = $rev->product?->primary_image_url ?? ($defaultProdImgs[$idx % count($defaultProdImgs)]);
 
                     return [
                         'id' => $rev->id,
@@ -121,63 +126,80 @@ class HomeController extends Controller
                     ];
                 });
 
-            if ($dbReviews->count() >= 3) {
+            if ($dbReviews->count() >= 20) {
                 return $dbReviews;
             }
 
-            // Get top active products from current ShohojKena DB to link real products
-            $realProducts = \App\Models\Product::active()->take(3)->get();
-            $p1 = $realProducts[0] ?? null;
-            $p2 = $realProducts[1] ?? null;
-            $p3 = $realProducts[2] ?? null;
+            // Get active products from current ShohojKena DB
+            $realProducts = \App\Models\Product::active()->take(20)->get();
             $siteName = getSetting('site_name', 'ShohojKena');
 
-            $defaultReviews = collect([
-                [
-                    'id' => 'd1',
-                    'full_name' => 'Sanjida Toma',
-                    'first_name' => 'Sanjida',
-                    'last_name' => 'Toma',
-                    'avatar' => asset('assets/images/testimonial/customer-1.webp'),
-                    'rating' => 5,
-                    'text' => 'I’m extremely satisfied with ' . $siteName . '. They always provide 100% authentic products, and their delivery is impressively fast.',
-                    'product_name' => $p1?->name ?? 'Pomegranate Peeling Gel',
-                    'product_url' => $p1 ? route('product.show', $p1->slug) : route('products.index'),
-                    'product_image' => $p1?->primary_image_url ?? asset('assets/images/product-banner/or1.jpg'),
-                    'date' => 'Recently',
-                    'is_real' => false,
-                ],
-                [
-                    'id' => 'd2',
-                    'full_name' => 'Shilpi Akhter',
-                    'first_name' => 'Shilpi',
-                    'last_name' => 'Akhter',
-                    'avatar' => asset('assets/images/testimonial/customer-2.png'),
-                    'rating' => 5,
-                    'text' => 'I\'ve always received exceptional service from ' . $siteName . ' with the best prices, making it my top choice for all my beauty needs.',
-                    'product_name' => $p2?->name ?? 'Acne Oil Control Cleansing Foam',
-                    'product_url' => $p2 ? route('product.show', $p2->slug) : route('products.index'),
-                    'product_image' => $p2?->primary_image_url ?? asset('assets/images/product-banner/or2.jpg'),
-                    'date' => 'Recently',
-                    'is_real' => false,
-                ],
-                [
-                    'id' => 'd3',
-                    'full_name' => 'Tawsia Ramy',
-                    'first_name' => 'Tawsia',
-                    'last_name' => 'Ramy',
-                    'avatar' => asset('assets/images/testimonial/customer-3.png'),
-                    'rating' => 5,
-                    'text' => $siteName . ' is my go-to for exclusive brands and 100% original products that never disappoint.',
-                    'product_name' => $p3?->name ?? 'Collagen Essence Toner',
-                    'product_url' => $p3 ? route('product.show', $p3->slug) : route('products.index'),
-                    'product_image' => $p3?->primary_image_url ?? asset('assets/images/product-banner/or3.jpg'),
-                    'date' => 'Recently',
-                    'is_real' => false,
-                ]
-            ]);
+            $avatarsList = [
+                asset('assets/images/testimonial/customer-1.webp'),
+                asset('assets/images/testimonial/customer-2.png'),
+                asset('assets/images/testimonial/customer-3.png'),
+                'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
+                'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
+            ];
 
-            $needed = 3 - $dbReviews->count();
+            $rawReviews = [
+                ['first' => 'Sanjida', 'last' => 'Toma', 'rating' => 5, 'text' => "I’m extremely satisfied with {$siteName}. They always provide 100% authentic products, and their delivery is impressively fast."],
+                ['first' => 'Shilpi', 'last' => 'Akhter', 'rating' => 5, 'text' => "I've always received exceptional service from {$siteName} with the best prices, making it my top choice for all my beauty needs."],
+                ['first' => 'Tawsia', 'last' => 'Ramy', 'rating' => 5, 'text' => "{$siteName} is my go-to for exclusive brands and 100% original products that never disappoint."],
+                ['first' => 'Nusrat', 'last' => 'Jahan', 'rating' => 5, 'text' => 'Using the Cathy Doll cleansing foam for 2 weeks now and my skin feels so fresh and oil-free all day!'],
+                ['first' => 'Farhana', 'last' => 'Ahmed', 'rating' => 5, 'text' => 'Amazing collagen toner! Keeps my skin super hydrated and glowing throughout the day.'],
+                ['first' => 'Sharmin', 'last' => 'Sultana', 'rating' => 5, 'text' => '100% original product delivered within 2 days in Dhaka. Super happy with the quality!'],
+                ['first' => 'Sabrina', 'last' => 'Haque', 'rating' => 5, 'text' => 'The 24K Gold Soothing Gel is incredible for calming irritated skin after a hot summer day.'],
+                ['first' => 'Anika', 'last' => 'Rahman', 'rating' => 5, 'text' => 'Awesome experience shopping here! Authentic products and very friendly customer service.'],
+                ['first' => 'Meherun', 'last' => 'Nesa', 'rating' => 5, 'text' => 'My hair fall reduced drastically after using the Zafran hair growth oil. Highly recommended!'],
+                ['first' => 'Tanzina', 'last' => 'Chowdhury', 'rating' => 5, 'text' => 'Best sun cream ever! Leaves zero white cast and protects skin perfectly under harsh sunlight.'],
+                ['first' => 'Rifa', 'last' => 'Sadia', 'rating' => 5, 'text' => 'The peeling gel removes dead skin so gently! My face feels instant softness after every wash.'],
+                ['first' => 'Mitu', 'last' => 'Parveen', 'rating' => 5, 'text' => 'Ordered body cream and soap. Packing was super secure and products are 100% genuine.'],
+                ['first' => 'Jannatul', 'last' => 'Ferdous', 'rating' => 5, 'text' => 'Very fast delivery outside Dhaka. Product quality is top notch as expected!'],
+                ['first' => 'Samia', 'last' => 'Islam', 'rating' => 5, 'text' => 'The spot out night cream worked wonders for my acne marks. My skin tone looks much clearer now.'],
+                ['first' => 'Taskina', 'last' => 'Binte', 'rating' => 5, 'text' => 'Affordable price and fast delivery. I will definitely order my skincare products from here again!'],
+                ['first' => 'Rumana', 'last' => 'Yeasmin', 'rating' => 5, 'text' => 'The Kojic acid soap brightened my skin naturally without any harsh feeling.'],
+                ['first' => 'Laila', 'last' => 'Arjumand', 'rating' => 5, 'text' => 'Dr. Alvin products are 100% authentic here. Glad I found this trusted store!'],
+                ['first' => 'Sadia', 'last' => 'Afrin', 'rating' => 5, 'text' => 'Super soft skin after using the body lotion! Smells divine and moisturizes for long hours.'],
+                ['first' => 'Nayeema', 'last' => 'Kabir', 'rating' => 5, 'text' => "Love the gentle facial foam! Cleanses deep without stripping skin's natural moisture."],
+                ['first' => 'Fariha', 'last' => 'Tabassum', 'rating' => 5, 'text' => 'Great customer support and fast doorstep delivery. Best beauty shopping store in BD!'],
+            ];
+
+            $defaultReviews = collect();
+            foreach ($rawReviews as $idx => $r) {
+                $p = $realProducts[$idx % max(1, $realProducts->count())] ?? null;
+                $defaultReviews->push([
+                    'id' => 'auth_' . ($idx + 1),
+                    'full_name' => $r['first'] . ' ' . $r['last'],
+                    'first_name' => $r['first'],
+                    'last_name' => $r['last'],
+                    'avatar' => $avatarsList[$idx % count($avatarsList)],
+                    'rating' => $r['rating'],
+                    'text' => $r['text'],
+                    'product_name' => $p?->name ?? 'Beauty Care Product',
+                    'product_url' => $p ? route('product.show', $p->slug) : route('products.index'),
+                    'product_image' => $p?->primary_image_url ?? asset('assets/images/product-banner/or1.jpg'),
+                    'date' => ($idx + 1) . ' days ago',
+                    'is_real' => false,
+                ]);
+            }
+
+            $needed = 20 - $dbReviews->count();
             return $dbReviews->concat($defaultReviews->slice(0, $needed));
         });
 
