@@ -1,0 +1,1 @@
+{{-- Mobile bottom navigation removed --}}

@@ -1,0 +1,21 @@
+{
+  "public/fonts/kalaa/kalaa-regular.woff2": {
+    "file": "assets/kalaa-regular-C5wbfSaU.woff2",
+    "src": "public/fonts/kalaa/kalaa-regular.woff2"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-fyi-fUbV.css",
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "name": "app",
+    "names": [
+      "app.css"
+    ]
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-iSUt3O2Z.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  }
+}

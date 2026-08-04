@@ -1,0 +1,14 @@
+# ShohojKena
+
+> Authentic cosmetics, skincare, and beauty wellness products online in Bangladesh.
+
+## Main Links
+
+- [Home](https://shohojkena.com/): Store homepage with featured products, special combo packs, new arrivals, best sellers, and customer testimonials.
+- [All Products](https://shohojkena.com/products): Browse the full catalog of original beauty and skincare products.
+- [About Us](https://shohojkena.com/about): Learn about our mission, authenticity guarantee, and contact information.
+- [Contact Us](https://shohojkena.com/contact): Get in touch with our customer support team.
+- [Privacy Policy](https://shohojkena.com/privacy): Read our privacy policy and data usage details.
+- [Terms & Conditions](https://shohojkena.com/terms): Review the terms of service for purchasing on our website.
+- [Cart](https://shohojkena.com/cart): View your current shopping cart.
+- [Checkout](https://shohojkena.com/checkout): Place your order with cash on delivery.

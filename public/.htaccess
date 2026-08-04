@@ -1,0 +1,84 @@
+<IfModule mod_rewrite.c>
+ <IfModule mod_negotiation.c>
+ Options -MultiViews -Indexes
+ </IfModule>
+
+ RewriteEngine On
+
+ # Handle Authorization Header
+ RewriteCond %{HTTP:Authorization} .
+ RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+ # Handle X-XSRF-Token Header
+ RewriteCond %{HTTP:x-xsrf-token} .
+ RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+ # Redirect Trailing Slashes If Not A Folder...
+ RewriteCond %{REQUEST_FILENAME} !-d
+ RewriteCond %{REQUEST_URI} (.+)/$
+ RewriteRule ^ %1 [L,R=301]
+
+ # Allow direct access to setup.php
+ RewriteRule ^setup\.php$ - [L]
+
+ # Send Requests To Front Controller...
+ RewriteCond %{REQUEST_FILENAME} !-d
+ RewriteCond %{REQUEST_FILENAME} !-f
+ RewriteRule ^ index.php [L]
+</IfModule>
+
+# Robust Browser Caching for Static Assets (Expires headers)
+<IfModule mod_expires.c>
+ ExpiresActive On
+ ExpiresDefault "access plus 1 month"
+ 
+ # CSS and JavaScript
+ ExpiresByType text/css "access plus 1 year"
+ ExpiresByType text/javascript "access plus 1 year"
+ ExpiresByType application/javascript "access plus 1 year"
+ ExpiresByType application/x-javascript "access plus 1 year"
+ 
+ # Images and Media
+ ExpiresByType image/jpeg "access plus 1 year"
+ ExpiresByType image/png "access plus 1 year"
+ ExpiresByType image/gif "access plus 1 year"
+ ExpiresByType image/webp "access plus 1 year"
+ ExpiresByType image/avif "access plus 1 year"
+ ExpiresByType image/svg+xml "access plus 1 year"
+ ExpiresByType image/x-icon "access plus 1 year"
+ 
+ # Fonts
+ ExpiresByType font/ttf "access plus 1 year"
+ ExpiresByType font/otf "access plus 1 year"
+ ExpiresByType font/woff "access plus 1 year"
+ ExpiresByType font/woff2 "access plus 1 year"
+ ExpiresByType application/font-woff "access plus 1 year"
+</IfModule>
+
+# Force Browser Revalidation for HTML and dynamic PHP documents (freshness)
+<IfModule mod_headers.c>
+ # Enable HSTS (HTTP Strict Transport Security) for SSL optimization
+ Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+ 
+ # Browser caching control for static files
+ <FilesMatch "\.(css|js|gif|png|jpg|jpeg|webp|avif|svg|ico|woff|woff2|ttf|otf)$">
+ Header set Cache-Control "public, max-age=31536000, immutable"
+ </FilesMatch>
+
+ <FilesMatch "\.(webp|avif)$">
+ Header append Vary "Accept"
+ </FilesMatch>
+</IfModule>
+
+# Gzip Compression Fallback (in case server has not turned it on globally)
+<IfModule mod_deflate.c>
+ AddOutputFilterByType DEFLATE text/plain text/html text/xml text/css application/xml application/xhtml+xml application/rss+xml application/javascript application/x-javascript application/json image/svg+xml
+</IfModule>
+
+# LiteSpeed Cache (LSCache) Optimization
+<IfModule LiteSpeed>
+ LiteSpeedCache Off
+ CacheLookup Off
+ CacheDisable public /
+ Header set X-LiteSpeed-Purge "*"
+</IfModule>

@@ -1,0 +1,128 @@
+<IfModule mod_rewrite.c>
+ RewriteEngine On
+
+  # Optimized HTTP to HTTPS and www to non-www canonical redirection
+  RewriteCond %{HTTP_HOST} ^www\.shohojkena\.com$ [NC,OR]
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP_HOST} ^(www\.)?shohojkena\.com$ [NC]
+  RewriteRule ^(.*)$ https://shohojkena.com/$1 [L,R=301]
+
+ # Prevent directory listing
+ Options -Indexes
+
+ # Route dealer.shohojkena.com subdomain to dealer/public directory
+ RewriteCond %{HTTP_HOST} ^(www\.)?dealer\.shohojkena\.com$ [NC]
+ RewriteCond %{REQUEST_URI} !^/dealer/public/
+ RewriteRule ^(.*)$ dealer/public/$1 [L]
+
+ # Block direct access to dealer directory from main domain
+ RewriteCond %{HTTP_HOST} !^(www\.)?dealer\.shohojkena\.com$ [NC]
+ RewriteCond %{REQUEST_URI} ^/dealer($|/)
+ RewriteRule ^ - [F,L]
+
+ # Block direct access to sensitive root files
+ RewriteRule ^\.env$ - [F,L]
+ RewriteRule ^composer\.(json|lock)$ - [F,L]
+ RewriteRule ^package\.(json|lock)$ - [F,L]
+ RewriteRule ^artisan$ - [F,L]
+ RewriteRule ^vite\.config\.js$ - [F,L]
+ RewriteRule ^tailwind\.config\.js$ - [F,L]
+ 
+ # Block access to private application directories
+ RewriteRule ^(app|bootstrap|config|database|resources|routes|tests|vendor)($|/) - [F,L]
+
+ # Redirect all other requests to the public directory
+ RewriteCond %{REQUEST_URI} !^/public/
+ RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Robust Browser Caching for Static Assets (Expires headers)
+<IfModule mod_expires.c>
+ ExpiresActive On
+ ExpiresDefault "access plus 1 month"
+ 
+ # CSS and JavaScript
+ ExpiresByType text/css "access plus 1 year"
+ ExpiresByType text/javascript "access plus 1 year"
+ ExpiresByType application/javascript "access plus 1 year"
+ ExpiresByType application/x-javascript "access plus 1 year"
+ 
+ # Images and Media
+ ExpiresByType image/jpeg "access plus 1 year"
+ ExpiresByType image/png "access plus 1 year"
+ ExpiresByType image/gif "access plus 1 year"
+ ExpiresByType image/webp "access plus 1 year"
+ ExpiresByType image/svg+xml "access plus 1 year"
+ ExpiresByType image/x-icon "access plus 1 year"
+ 
+ # Fonts
+ ExpiresByType font/ttf "access plus 1 year"
+ ExpiresByType font/otf "access plus 1 year"
+ ExpiresByType font/woff "access plus 1 year"
+ ExpiresByType font/woff2 "access plus 1 year"
+ ExpiresByType application/font-woff "access plus 1 year"
+</IfModule>
+
+# Force Browser Revalidation for HTML and dynamic PHP documents (freshness)
+<IfModule mod_headers.c>
+ # Enable HSTS (HTTP Strict Transport Security) for SSL optimization
+ Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+ 
+ # Browser caching control for static files
+ <FilesMatch "\.(css|js|gif|png|jpg|jpeg|webp|svg|ico|woff|woff2|ttf|otf)$">
+ Header set Cache-Control "public, max-age=31536000, immutable"
+ </FilesMatch>
+</IfModule>
+
+# LiteSpeed Cache (LSCache) Settings
+<IfModule LiteSpeed>
+ LiteSpeedCache Off
+ CacheLookup Off
+ CacheDisable public /
+ Header set X-LiteSpeed-Purge "*"
+</IfModule>
+
+# Gzip Compression Fallback (in case server has not turned it on globally)
+<IfModule mod_deflate.c>
+ AddOutputFilterByType DEFLATE text/plain text/html text/xml text/css application/xml application/xhtml+xml application/rss+xml application/javascript application/x-javascript application/json image/svg+xml
+</IfModule>
+
+# BEGIN cPanel-generated php ini directives, do not edit
+# Manual editing of this file may result in unexpected behavior.
+# To make changes to this file, use the cPanel MultiPHP INI Editor (Home >> Software >> MultiPHP INI Editor)
+# For more information, read our documentation (https://go.cpanel.net/EA4ModifyINI)
+<IfModule php8_module>
+ php_flag display_errors Off
+ php_value max_execution_time 120
+ php_value max_input_time 120
+ php_value max_input_vars 3000
+ php_value memory_limit 512M
+ php_value post_max_size 128M
+ php_value session.gc_maxlifetime 1440
+ php_value session.save_path "/var/cpanel/php/sessions/ea-php81"
+ php_value upload_max_filesize 128M
+ php_flag zlib.output_compression On
+</IfModule>
+<IfModule lsapi_module>
+ php_flag display_errors Off
+ php_value max_execution_time 120
+ php_value max_input_time 120
+ php_value max_input_vars 3000
+ php_value memory_limit 512M
+ php_value post_max_size 128M
+ php_value session.gc_maxlifetime 1440
+ php_value session.save_path "/var/cpanel/php/sessions/ea-php81"
+ php_value upload_max_filesize 128M
+ php_flag zlib.output_compression On
+</IfModule>
+# END cPanel-generated php ini directives, do not edit
+
+
+
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the “ea-php81” package as the default “PHP” programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php81 .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit

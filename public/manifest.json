@@ -1,0 +1,25 @@
+{
+ "name": "ShohojKena Admin Dashboard",
+ "short_name": "SK Admin",
+ "description": "High performance administration panel for ShohojKena storefront.",
+ "start_url": "/admin/mobile-showcase",
+ "display": "standalone",
+ "background_color": "#09090b",
+ "theme_color": "#f43f5e",
+ "orientation": "portrait-primary",
+ "categories": ["productivity", "business"],
+ "icons": [
+ {
+ "src": "https://ui-avatars.com/api/?name=SK&color=FFFFFF&background=F43F5E&size=192",
+ "sizes": "192x192",
+ "type": "image/png",
+ "purpose": "any maskable"
+ },
+ {
+ "src": "https://ui-avatars.com/api/?name=SK&color=FFFFFF&background=F43F5E&size=512",
+ "sizes": "512x512",
+ "type": "image/png",
+ "purpose": "any maskable"
+ }
+ ]
+}
