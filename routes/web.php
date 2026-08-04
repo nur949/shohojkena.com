@@ -126,7 +126,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
  Route::resource('brands', BrandController::class)->middleware('permission:manage_brands');
  Route::resource('coupons', CouponController::class)->middleware('permission:manage_coupons');
- Route::resource('banners', BannerController::class)->middleware('permission:manage_banners');
+  Route::resource('banners', BannerController::class)->middleware('permission:manage_banners');
+  Route::post('reviews/{review}/toggle-status', [App\Http\Controllers\Admin\AdminReviewController::class, 'toggleStatus'])->name('reviews.toggleStatus');
+  Route::resource('reviews', App\Http\Controllers\Admin\AdminReviewController::class);
   Route::get('subscribers/compose', [NewsletterSubscriberController::class, 'compose'])->name('subscribers.compose')->middleware('permission:manage_banners');
   Route::post('subscribers/compose', [NewsletterSubscriberController::class, 'composePost'])->name('subscribers.composePost')->middleware('permission:manage_banners');
   Route::post('subscribers/send', [NewsletterSubscriberController::class, 'sendCampaign'])->name('subscribers.sendCampaign')->middleware('permission:manage_banners');
