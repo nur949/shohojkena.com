@@ -734,6 +734,8 @@
     </div>
   </div>
 </section>
+@endif
+
 <!-- Ohsogo Cloned SHOP BY INGREDIENTS Section (Fully Integrated) -->
 <section class="ingredients-section py-12 md:py-16 bg-white border-t border-stone-200/60 overflow-hidden"
          x-data="{
