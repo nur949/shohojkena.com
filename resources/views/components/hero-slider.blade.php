@@ -1,5 +1,11 @@
 @props(['banners'])
 
+@php
+    if (!isset($banners) || $banners->isEmpty()) {
+        $banners = \App\Models\Banner::hero()->get();
+    }
+@endphp
+
 @if($banners && $banners->count() > 0)
 <section 
     x-data="{ 
@@ -47,10 +53,31 @@
     @mouseleave="startAutoplay()"
     @touchstart.passive="handleTouchStart($event)"
     @touchend.passive="handleTouchEnd($event)"
-    class="relative group select-none overflow-hidden bg-stone-900"
+    class="relative group select-none overflow-hidden bg-stone-900 w-full"
 >
-    <!-- Aspect Ratio Hero Container (Fits All Devices Properly) -->
-    <div class="relative w-full aspect-[21/9] sm:aspect-[24/9] md:aspect-[28/9] max-h-[520px] overflow-hidden">
+    <style>
+        .hero-banner-main-container {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+            background-color: #1c1917;
+        }
+        @media (min-width: 480px) {
+            .hero-banner-main-container { height: 280px; }
+        }
+        @media (min-width: 640px) {
+            .hero-banner-main-container { height: 360px; }
+        }
+        @media (min-width: 768px) {
+            .hero-banner-main-container { height: 440px; }
+        }
+        @media (min-width: 1024px) {
+            .hero-banner-main-container { height: 520px; }
+        }
+    </style>
+
+    <div class="hero-banner-main-container">
         @foreach($banners as $index => $banner)
         <div 
             x-show="active === {{ $index }}"
@@ -67,13 +94,13 @@
                 <img src="{{ $banner->image_url }}" alt="{{ $banner->title ?? getSetting('site_name', 'ShohojKena') . ' Banner' }}"
                      loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
                      fetchpriority="{{ $index === 0 ? 'high' : 'auto' }}"
-                     class="w-full h-full object-cover sm:object-fill">
+                     class="w-full h-full object-cover">
             </a>
         </div>
         @endforeach
     </div>
 
-    <!-- Carousel Indicators / Dots (Ohsogo Style) -->
+    <!-- Carousel Indicators / Dots -->
     @if($banners->count() > 1)
     <div class="absolute bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 sm:gap-2 z-20">
         @foreach($banners as $index => $banner)
