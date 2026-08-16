@@ -112,38 +112,4 @@
     </button>
     @endif
 </section>
-
-<!-- Benefit Bar Section -->
-<section class="benefit-section py-4 sm:py-6 md:py-8 bg-stone-50/80 border-b border-stone-200/70">
-    <div class="container-app px-4">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-6">
-            <!-- Box 1 -->
-            <div class="benefit-box bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/80 shadow-xs hover:shadow-md transition-all duration-300 flex items-center justify-center gap-4 text-center sm:text-left">
-                <img src="{{ asset('assets/images/icon/bf1.png') }}" alt="100% Original" class="w-10 h-10 sm:w-12 sm:h-12 object-contain shrink-0" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=80';" />
-                <div>
-                    <h4 class="font-extrabold text-stone-900 text-sm sm:text-base leading-tight">100% Original</h4>
-                    <p class="text-xs text-stone-500 font-medium mb-0 mt-0.5">All Products Sourced Directly</p>
-                </div>
-            </div>
-
-            <!-- Box 2 -->
-            <div class="benefit-box bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/80 shadow-xs hover:shadow-md transition-all duration-300 flex items-center justify-center gap-4 text-center sm:text-left">
-                <img src="{{ asset('assets/images/icon/bf2.png') }}" alt="Free Shipping" class="w-10 h-10 sm:w-12 sm:h-12 object-contain shrink-0" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=80';" />
-                <div>
-                    <h4 class="font-extrabold text-stone-900 text-sm sm:text-base leading-tight">Free Shipping</h4>
-                    <p class="text-xs text-stone-500 font-medium mb-0 mt-0.5">On Orders Above Tk. 999</p>
-                </div>
-            </div>
-
-            <!-- Box 3 -->
-            <div class="benefit-box bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/80 shadow-xs hover:shadow-md transition-all duration-300 flex items-center justify-center gap-4 text-center sm:text-left">
-                <img src="{{ asset('assets/images/icon/bf3.png') }}" alt="Easy Returns" class="w-10 h-10 sm:w-12 sm:h-12 object-contain shrink-0" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=80';" />
-                <div>
-                    <h4 class="font-extrabold text-stone-900 text-sm sm:text-base leading-tight">Easy Returns</h4>
-                    <p class="text-xs text-stone-500 font-medium mb-0 mt-0.5">Hassle-Free Pick-ups & Returns</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
 @endif
