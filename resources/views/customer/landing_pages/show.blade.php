@@ -194,24 +194,25 @@
  }
  </style>
 
- <!-- Facebook Pixel -->
- @if($landingPage->fb_pixel_id)
- <script>
- !function(f,b,e,v,n,t,s)
- {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
- n.callMethod.apply(n,arguments):n.queue.push(arguments)};
- if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
- n.queue=[];t=b.createElement(e);t.async=!0;
- t.src=v;s=b.getElementsByTagName(e)[0];
- s.parentNode.insertBefore(t,s)}(window, document,'script',
- 'https://connect.facebook.net/en_US/fbevents.js');
- fbq('init', '{{ $landingPage->fb_pixel_id }}');
- fbq('track', 'PageView');
- </script>
- <noscript>
- <img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id={{ $landingPage->fb_pixel_id }}&ev=PageView&noscript=1"/>
- </noscript>
- @endif
+  <!-- Facebook Pixel -->
+  @php $activeFbPixelId = $landingPage->fb_pixel_id ?: getSetting('facebook_pixel_id'); @endphp
+  @if($activeFbPixelId)
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '{{ $activeFbPixelId }}');
+  fbq('track', 'PageView');
+  </script>
+  <noscript>
+  <img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id={{ $activeFbPixelId }}&ev=PageView&noscript=1"/>
+  </noscript>
+  @endif
 
  <!-- TikTok Pixel -->
  @if($landingPage->tiktok_pixel_id)
@@ -893,10 +894,12 @@
  shipping_area: formData.get('shipping_area')
  };
 
- // Trigger FB Checkout event if pixel exists
- @if($landingPage->fb_pixel_id)
- fbq('track', 'InitiateCheckout');
- @endif
+  // Trigger FB Checkout event if pixel exists
+  @if($activeFbPixelId)
+  if (typeof fbq !== 'undefined') {
+    fbq('track', 'InitiateCheckout');
+  }
+  @endif
 
  fetch('{{ route("landing.order", $landingPage->slug) }}', {
  method: 'POST',
@@ -911,13 +914,15 @@
  const data = await response.json();
  if (response.ok && data.success) {
  
- // Trigger Pixel Purchase Tracking
- @if($landingPage->fb_pixel_id)
- fbq('track', 'Purchase', {
- value: (itemPrice * payload.quantity),
- currency: 'BDT'
- });
- @endif
+  // Trigger Pixel Purchase Tracking
+  @if($activeFbPixelId)
+  if (typeof fbq !== 'undefined') {
+    fbq('track', 'Purchase', {
+      value: (itemPrice * payload.quantity),
+      currency: 'BDT'
+    });
+  }
+  @endif
  @if($landingPage->tiktok_pixel_id)
  ttq.track('CompletePayment', {
  value: (itemPrice * payload.quantity),

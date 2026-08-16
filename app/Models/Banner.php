@@ -46,6 +46,6 @@ class Banner extends Model
 
  public function getImageUrlAttribute(): string
  {
- return imageUrl($this->image, 1200, 600);
+ return imageUrl($this->image, 1600);
  }
 }

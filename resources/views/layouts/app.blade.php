@@ -112,6 +112,41 @@
 
  @if(request()->routeIs('home'))
  @php
+ $storeSchema = [
+     '@context' => 'https://schema.org',
+     '@type' => 'OnlineStore',
+     '@id' => url('/') . '/#store',
+     'name' => getSetting('site_name', 'ShohojKena'),
+     'url' => url('/'),
+     'description' => getSetting('site_tagline', 'Buy 100% original cosmetics, skincare, haircare & beauty products online in Bangladesh with Cash on Delivery.'),
+     'currenciesAccepted' => 'BDT',
+     'paymentAccepted' => 'Cash on Delivery, bKash, Nagad, Online Payment',
+     'priceRange' => '৳100 - ৳5000',
+     'address' => [
+         '@type' => 'PostalAddress',
+         'addressCountry' => 'BD',
+         'addressLocality' => 'Dhaka',
+     ],
+     'potentialAction' => [
+         '@type' => 'SearchAction',
+         'target' => [
+             '@type' => 'EntryPoint',
+             'urlTemplate' => route('search') . '?q={search_term_string}',
+         ],
+         'query-input' => 'required name=search_term_string',
+     ]
+ ];
+ if ($logo = getSetting('site_logo')) {
+     $storeSchema['image'] = asset('storage/' . $logo);
+     $storeSchema['logo'] = asset('storage/' . $logo);
+ }
+ if ($phone = getSetting('site_phone')) {
+     $storeSchema['telephone'] = $phone;
+ }
+ if (!empty($socials)) {
+     $storeSchema['sameAs'] = $socials;
+ }
+
  $websiteSchema = [
      '@context' => 'https://schema.org',
      '@type' => 'WebSite',
@@ -133,6 +168,9 @@
  ];
  @endphp
  <script type="application/ld+json">
+ {!! json_encode($storeSchema, JSON_UNESCAPED_SLASHES) !!}
+ </script>
+ <script type="application/ld+json">
  {!! json_encode($websiteSchema, JSON_UNESCAPED_SLASHES) !!}
  </script>
  @endif
@@ -153,95 +191,96 @@
  <meta name="twitter:description" content="@yield('meta_description', getSetting('site_tagline', 'Premium cosmetics & beauty products online'))">
  <meta name="twitter:image" content="@yield('meta_image', getSetting('site_logo') ? asset('storage/' . getSetting('site_logo')) : '')">
 
- @if(getSetting('site_favicon'))
- <link rel="icon" href="{{ asset('storage/' . getSetting('site_favicon')) }}">
- @else
- <link rel="icon" href="{{ asset('favicon.ico') }}">
- @endif
+  <!-- Favicons for Google Search, Desktop & Mobile PWA -->
+  @php
+    $siteFavicon = getSetting('site_favicon') ? asset('storage/' . getSetting('site_favicon')) : url('/favicon.ico');
+  @endphp
+  <link rel="shortcut icon" href="{{ $siteFavicon }}">
+  <link rel="icon" href="{{ $siteFavicon }}" sizes="any">
+  @if(getSetting('site_favicon'))
+  <link rel="apple-touch-icon" href="{{ $siteFavicon }}">
+  @else
+  <link rel="icon" type="image/png" sizes="48x48" href="{{ url('/favicon.png') }}">
+  <link rel="icon" type="image/png" sizes="96x96" href="{{ url('/favicon-96x96.png') }}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url('/icon-192.png') }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ url('/apple-touch-icon.png') }}">
+  @endif
+  <link rel="manifest" href="{{ url('/manifest.json') }}">
 
- <!-- Preconnect External domains -->
- <link rel="preconnect" href="https://images.unsplash.com">
- <link rel="dns-prefetch" href="https://images.unsplash.com">
+    <!-- Preconnect & DNS Prefetch External domains -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://connect.facebook.net">
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com">
+    <link rel="dns-prefetch" href="https://images.unsplash.com">
 
- <!-- Fonts -->
- <link rel="preload" href="{{ asset('fonts/kalaa/kalaa-regular.woff2') }}" as="font" type="font/woff2" crossorigin>
- <link rel="preconnect" href="https://fonts.googleapis.com">
- <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
- <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap">
- <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
- <noscript>
- <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
- </noscript>
+    <!-- Fonts -->
+    <link rel="preload" href="{{ asset('fonts/kalaa/kalaa-regular.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    </noscript>
 
- <!-- Scripts & Tailwind CSS -->
- @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <!-- Scripts & Tailwind CSS -->
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
- <style>
- @font-face {
- font-family: 'Kalaa';
- src: url('{{ asset('fonts/kalaa/kalaa-regular.woff2') }}') format('woff2');
- font-weight: 400 700;
- font-style: normal;
- font-display: swap;
- }
- body { font-family: 'Inter', 'Kalaa', system-ui, -apple-system, sans-serif; color: #0f172a; background-color: #fafaf9; }
- .font-display { font-family: 'Outfit', 'Kalaa', sans-serif; }
- .text-gradient { background: linear-gradient(135deg, #e11d48 0%, #be185d 50%, #9f1239 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
- .text-gradient-gold { background: linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #b45309 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
- </style>
+    <style>
+        @font-face {
+            font-family: 'Kalaa';
+            src: url('{{ asset('fonts/kalaa/kalaa-regular.woff2') }}') format('woff2');
+            font-weight: 400 700;
+            font-style: normal;
+            font-display: swap;
+        }
+        body { font-family: 'Inter', 'Kalaa', system-ui, -apple-system, sans-serif; color: #0f172a; background-color: #fafaf9; }
+        .font-display { font-family: 'Outfit', 'Kalaa', sans-serif; }
+        .text-gradient { background: linear-gradient(135deg, #e11d48 0%, #be185d 50%, #9f1239 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .text-gradient-gold { background: linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #b45309 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    </style>
 
- <!-- Non-Critical Tracking Scripts (Deferred for Fast Mobile Performance) -->
- <script>
- (function() {
-   function loadDeferredScripts() {
-     @if(getSetting('facebook_pixel_id'))
-     !function(f,b,e,v,n,t,s)
-     {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-     n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-     if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-     n.queue=[];t=b.createElement(e);t.async=!0;
-     t.src=v;s=b.getElementsByTagName(e)[0];
-     s.parentNode.insertBefore(t,s)}(window,document,'script',
-     'https://connect.facebook.net/en_US/fbevents.js');
-     fbq('init', '{{ getSetting('facebook_pixel_id') }}');
-     fbq('track', 'PageView');
-     @endif
+    <!-- Meta Pixel Code (Async Non-Blocking) -->
+    @if(getSetting('facebook_pixel_id'))
+    <script>
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '{{ getSetting('facebook_pixel_id') }}');
+        fbq('track', 'PageView');
+    </script>
+    <noscript>
+        <img height="1" width="1" style="display:none"
+             src="https://www.facebook.com/tr?id={{ getSetting('facebook_pixel_id') }}&ev=PageView&noscript=1"/>
+    </noscript>
+    @endif
+    <!-- End Meta Pixel Code -->
 
-     @if(getSetting('google_analytics_id'))
-     var s = document.createElement('script');
-     s.async = true;
-     s.src = "https://www.googletagmanager.com/gtag/js?id={{ getSetting('google_analytics_id') }}";
-     document.head.appendChild(s);
-     window.dataLayer = window.dataLayer || [];
-     function gtag(){dataLayer.push(arguments);}
-     gtag('js', new Date());
-     gtag('config', '{{ getSetting('google_analytics_id') }}');
-     @endif
-   }
-   if (window.requestIdleCallback) {
-     window.requestIdleCallback(function() { setTimeout(loadDeferredScripts, 1000); });
-   } else {
-     window.addEventListener('load', function() { setTimeout(loadDeferredScripts, 1000); });
-   }
- })();
- </script>
- @if(getSetting('facebook_pixel_id'))
- <noscript>
- <img height="1" width="1" style="display:none"
- src="https://www.facebook.com/tr?id={{ getSetting('facebook_pixel_id') }}&ev=PageView&noscript=1"/>
- </noscript>
- @endif
+    <!-- Google Analytics Tracking Script -->
+    @if(getSetting('google_analytics_id'))
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ getSetting('google_analytics_id') }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '{{ getSetting('google_analytics_id') }}');
+    </script>
+    @endif
 
- <!-- Google Site Verification -->
- @if(getSetting('google_site_verification'))
- <meta name="google-site-verification" content="{{ getSetting('google_site_verification') }}">
- @endif
+    <!-- Google Site Verification -->
+    @if(getSetting('google_site_verification'))
+    <meta name="google-site-verification" content="{{ getSetting('google_site_verification') }}">
+    @endif
 
- <!-- Custom Head Script / Meta Tags -->
- @if(getSetting('custom_head_tags'))
- {!! getSetting('custom_head_tags') !!}
- @endif
- @stack('head')
+    <!-- Custom Head Script / Meta Tags -->
+    @if(getSetting('custom_head_tags'))
+    {!! getSetting('custom_head_tags') !!}
+    @endif
+    @stack('head')
 </head>
 <body class="min-h-screen flex flex-col bg-stone-50 pb-16 lg:pb-0">
  <!-- Top bar -->
@@ -339,6 +378,28 @@
     const pageCache = new Map();
     const CACHE_TTL = 180000; // 3 minutes in memory
 
+    window.clearPageCache = function() {
+      pageCache.clear();
+    };
+
+    function isDynamicOrExcluded(path) {
+      if (!path) return true;
+      return path.startsWith('/admin') ||
+             path.startsWith('/cart') ||
+             path.startsWith('/checkout') ||
+             path.startsWith('/buy-now') ||
+             path.startsWith('/buy-combo') ||
+             path.startsWith('/account') ||
+             path.startsWith('/wishlist') ||
+             path.startsWith('/login') ||
+             path.startsWith('/register') ||
+             path.startsWith('/password') ||
+             path.startsWith('/storage') ||
+             path.startsWith('/uploads') ||
+             path.includes('/invoice') ||
+             path === '/logout';
+    }
+
     function getCleanUrl(rawUrl) {
       try {
         const u = new URL(rawUrl, window.location.origin);
@@ -350,6 +411,8 @@
 
     async function prefetchPage(url) {
       const targetUrl = getCleanUrl(url);
+      const path = new URL(targetUrl).pathname;
+      if (isDynamicOrExcluded(path)) return;
       if (pageCache.has(targetUrl)) return;
 
       try {
@@ -399,6 +462,12 @@
       }
 
       const targetUrl = getCleanUrl(url);
+      const targetPath = new URL(targetUrl).pathname;
+      if (isDynamicOrExcluded(targetPath)) {
+        window.location.href = url;
+        return;
+      }
+
       let html = null;
 
       // Visual Loading Feedback: Immediate Top Bar & Dimming
@@ -562,7 +631,7 @@
         const url = new URL(anchor.href, window.location.origin);
         if (url.origin !== window.location.origin) return;
         const path = url.pathname;
-        if (!path.startsWith('/admin') && path !== '/logout' && !path.includes('/invoice') && !path.startsWith('/storage') && !path.startsWith('/uploads')) {
+        if (!isDynamicOrExcluded(path)) {
           clearTimeout(prefetchTimeout);
           prefetchTimeout = setTimeout(() => prefetchPage(url.href), 40);
         }
@@ -578,7 +647,7 @@
         const url = new URL(anchor.href, window.location.origin);
         if (url.origin === window.location.origin) {
           const path = url.pathname;
-          if (!path.startsWith('/admin') && path !== '/logout' && !path.includes('/invoice') && !path.startsWith('/storage') && !path.startsWith('/uploads')) {
+          if (!isDynamicOrExcluded(path)) {
             prefetchPage(url.href);
           }
         }
@@ -599,9 +668,7 @@
         if (url.origin !== window.location.origin) return;
 
         const path = url.pathname;
-        const isExcluded = path.startsWith('/admin') || path === '/logout' || path.includes('/invoice') || path.startsWith('/storage') || path.startsWith('/uploads');
-
-        if (!isExcluded) {
+        if (!isDynamicOrExcluded(path)) {
           e.preventDefault();
           loadPage(url.href);
         }
@@ -623,9 +690,7 @@
         url.search = params.toString();
 
         const path = url.pathname;
-        const isExcluded = path.startsWith('/admin') || path.startsWith('/storage') || path.startsWith('/uploads');
-
-        if (!isExcluded) {
+        if (!isDynamicOrExcluded(path)) {
           e.preventDefault();
           loadPage(url.href);
         }
@@ -635,7 +700,7 @@
     // Handle Back / Forward
     window.addEventListener('popstate', function() {
       const path = window.location.pathname;
-      if (!path.startsWith('/admin') && path !== '/logout' && !path.includes('/invoice')) {
+      if (!isDynamicOrExcluded(path)) {
         loadPage(window.location.href, false);
       }
     });

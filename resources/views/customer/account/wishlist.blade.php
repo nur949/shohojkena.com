@@ -1,110 +1,172 @@
 @extends('layouts.app')
 
-@section('title', 'Wishlist — ShohojKena')
+@section('title', 'My Wishlist — ' . getSetting('site_name', 'ShohojKena'))
 
 @section('content')
-<div class="container-app py-8">
- <h1 class="text-2xl md:text-3xl font-bold font-display mb-6">Wishlist</h1>
- 
- <div class="grid lg:grid-cols-[240px_1fr] gap-8">
- @include('customer.account._nav', ['active' => 'wishlist'])
- 
- <div>
- @if($items->count() > 0)
- <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
- @foreach($items as $item)
- @php
- $product = $item->product;
- @endphp
- @if($product)
- <div class="product-card flex flex-col justify-between h-full relative" id="wishlist-item-{{ $item->id }}">
- <div>
- <div class="relative overflow-hidden aspect-square bg-stone-100">
- <a href="{{ route('product.show', $product->slug) }}">
- @php
- $primaryImage = $product->primaryImage?->image_path ?? ($product->images->first()?->image_path ?? 'https://picsum.photos/seed/' . $product->id . '/600/600');
- @endphp
- <img src="{{ $primaryImage }}" alt="{{ $product->name }}" loading="lazy" class="w-full h-full object-cover">
- </a>
+<div class="container-app py-6 sm:py-8" x-data="wishlistManager()">
+    <div class="mb-6">
+        <h1 class="text-2xl sm:text-3xl font-extrabold font-display text-stone-900 tracking-tight">Saved Wishlist</h1>
+        <p class="text-xs sm:text-sm text-stone-500 mt-1">Your favorite saved cosmetics, skincare, and beauty items.</p>
+    </div>
 
- <!-- Badges -->
- <div class="absolute top-2 left-2 flex flex-col gap-1">
- @if($product->discount_percentage > 0)
- <span class="badge bg-rose-500 text-white">-{{ $product->discount_percentage }}%</span>
- @endif
- @if($product->is_new_arrival)
- <span class="badge bg-amber-400 text-white">New</span>
- @endif
- @if($product->is_best_selling)
- <span class="badge bg-stone-900 text-white">Popular</span>
- @endif
- </div>
+    <div class="grid lg:grid-cols-[240px_1fr] gap-6 lg:gap-8">
+        <!-- Navigation -->
+        @include('customer.account._nav', ['active' => 'wishlist'])
 
- <!-- Remove from Wishlist button -->
- <a href="{{ route('wishlist.remove', $item->id) }}" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-white shadow flex items-center justify-center text-stone-400 hover:text-rose-500 transition-colors" title="Remove from Wishlist">
- <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24">
- <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
- </svg>
- </a>
- </div>
+        <div>
+            @if($items->count() > 0)
+                <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3 gap-3.5 sm:gap-5" id="wishlist-grid">
+                    @foreach($items as $item)
+                        @php
+                            $product = $item->product;
+                        @endphp
+                        @if($product)
+                            @php
+                                $imgUrl = $product->primary_image_url ?? $product->images->first()?->image_path ?? '';
+                            @endphp
+                            <div class="bg-white rounded-2xl sm:rounded-3xl border border-stone-200/80 shadow-2xs hover:shadow-xs transition-all overflow-hidden flex flex-col justify-between group relative" 
+                                 id="wishlist-row-{{ $item->id }}">
+                                
+                                <div>
+                                    <!-- Image Container -->
+                                    <div class="relative aspect-square bg-stone-50 overflow-hidden">
+                                        <a href="{{ route('product.show', $product->slug) }}" class="block w-full h-full">
+                                            @if($imgUrl)
+                                                <img src="{{ $imgUrl }}" alt="{{ $product->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                                            @else
+                                                <div class="w-full h-full flex items-center justify-center text-stone-300 text-2xl font-bold">🛍️</div>
+                                            @endif
+                                        </a>
 
- <div class="p-3">
- <p class="text-[10px] uppercase font-bold tracking-wider text-stone-400 mb-0.5">{{ $product->brand?->name ?? 'Others' }}</p>
- <a href="{{ route('product.show', $product->slug) }}" class="block">
- <h3 class="font-semibold text-stone-800 text-xs line-clamp-2 leading-tight hover:text-rose-500 min-h-[2rem]">{{ $product->name }}</h3>
- </a>
+                                        <!-- Badges -->
+                                        <div class="absolute top-2 left-2 flex flex-col gap-1 pointer-events-none">
+                                            @if($product->discount_percentage > 0)
+                                                <span class="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black bg-rose-600 text-white shadow-2xs">
+                                                    -{{ $product->discount_percentage }}%
+                                                </span>
+                                            @endif
+                                            @if($product->is_new_arrival)
+                                                <span class="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-amber-400 text-stone-900 shadow-2xs">
+                                                    New
+                                                </span>
+                                            @endif
+                                        </div>
 
- <!-- Price -->
- <div class="flex items-baseline gap-1.5 mt-1.5">
- <span class="text-sm font-bold text-rose-600">{{ formatPrice($product->display_price) }}</span>
- @if($product->discount_price)
- <span class="text-[10px] text-stone-400 line-through">{{ formatPrice($product->price) }}</span>
- @endif
- </div>
+                                        <!-- Remove from Wishlist button -->
+                                        <button type="button" 
+                                                @click="removeItem({{ $item->id }}, '{{ route('wishlist.remove', $item->id) }}')" 
+                                                class="absolute top-2 right-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 backdrop-blur-sm border border-stone-200 shadow-sm flex items-center justify-center text-stone-400 hover:text-rose-600 hover:bg-rose-50 transition-all cursor-pointer select-none" 
+                                                title="Remove from Wishlist">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                        </button>
+                                    </div>
 
- <!-- Stock -->
- @if($product->stock_quantity > 0)
- <p class="text-[10px] mt-1 font-semibold flex items-center gap-1" style="color: #047857;">
- <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> In Stock
- </p>
- @else
- <p class="text-[10px] text-rose-700 mt-1 font-semibold flex items-center gap-1">
- <span class="w-1.5 h-1.5 rounded-full bg-rose-700 inline-block"></span> Out of Stock
- </p>
- @endif
- </div>
- </div>
+                                    <!-- Content -->
+                                    <div class="p-3 sm:p-4">
+                                        <p class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-stone-400 mb-1 truncate">
+                                            {{ $product->brand?->name ?? $product->category?->name ?? 'Beauty' }}
+                                        </p>
+                                        <a href="{{ route('product.show', $product->slug) }}" class="block">
+                                            <h3 class="font-bold text-xs sm:text-sm text-stone-800 line-clamp-2 hover:text-rose-600 transition-colors leading-snug min-h-[2rem]">
+                                                {{ $product->name }}
+                                            </h3>
+                                        </a>
 
- <!-- Always visible add to cart button -->
- <div class="p-3 pt-0">
- @if($product->stock_quantity > 0)
- <button onclick="addToCart({{ $product->id }})"
- class="w-full bg-stone-900 hover:bg-stone-850 text-white font-bold py-2 rounded-lg text-[11px] flex items-center justify-center gap-1.5 transition-colors">
- <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
- Place Order
- </button>
- @else
- <button disabled
- class="w-full bg-stone-100 text-stone-400 font-bold py-2 rounded-lg text-[11px] flex items-center justify-center gap-1.5 cursor-not-allowed">
- Out of Stock
- </button>
- @endif
- </div>
- </div>
- @endif
- @endforeach
- </div>
- @else
- <div class="text-center py-20 card bg-white">
- <div class="flex justify-center text-stone-300 mb-4">
- <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
- </div>
- <h3 class="text-xl font-bold text-stone-800 mb-2">Your wishlist is empty</h3>
- <p class="text-stone-500 mb-6">Save your favorite products to buy later.</p>
- <a href="{{ route('products.index') }}" class="btn-primary">View Products</a>
- </div>
- @endif
- </div>
- </div>
+                                        <!-- Price Row -->
+                                        <div class="flex items-baseline gap-1.5 mt-2">
+                                            <span class="text-sm sm:text-base font-black text-rose-600">{{ formatPrice($product->display_price) }}</span>
+                                            @if($product->discount_price)
+                                                <span class="text-[10px] sm:text-xs text-stone-400 line-through">{{ formatPrice($product->price) }}</span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Add to Cart Button -->
+                                <div class="p-3 sm:p-4 pt-0">
+                                    @if($product->stock_quantity > 0)
+                                        <button type="button" 
+                                                onclick="if(typeof addToCart === 'function') { addToCart({{ $product->id }}); } else { window.location.href='{{ route('product.show', $product->slug) }}'; }"
+                                                class="w-full py-2 sm:py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-98 cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                                            <span>Add to Cart</span>
+                                        </button>
+                                    @else
+                                        <button disabled class="w-full py-2 sm:py-2.5 rounded-xl bg-stone-100 text-stone-400 font-bold text-[11px] sm:text-xs cursor-not-allowed">
+                                            Out of Stock
+                                        </button>
+                                    @endif
+                                </div>
+
+                            </div>
+                        @endif
+                    @endforeach
+                </div>
+            @else
+                <div class="text-center py-16 px-4 bg-white rounded-3xl border border-stone-200/80 shadow-2xs">
+                    <div class="w-16 h-16 rounded-full bg-rose-50 text-rose-400 flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-stone-900 mb-1">Your wishlist is empty</h3>
+                    <p class="text-xs sm:text-sm text-stone-500 max-w-sm mx-auto mb-6">Explore our catalog and click the heart icon on any product to save it for later.</p>
+                    <a href="{{ route('products.index') }}" class="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md transition-all">
+                        Browse Products
+                    </a>
+                </div>
+            @endif
+        </div>
+    </div>
 </div>
+
+<script>
+function wishlistManager() {
+    return {
+        async removeItem(itemId, removeUrl) {
+            const row = document.getElementById('wishlist-row-' + itemId);
+            if (row) {
+                row.style.opacity = '0.4';
+                row.style.pointerEvents = 'none';
+            }
+
+            try {
+                const response = await fetch(removeUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (response.ok) {
+                    if (row) {
+                        row.style.transition = 'all 0.3s ease';
+                        row.style.transform = 'scale(0.9)';
+                        row.style.opacity = '0';
+                        setTimeout(() => {
+                            row.remove();
+                            const grid = document.getElementById('wishlist-grid');
+                            if (grid && grid.children.length === 0) {
+                                window.location.reload();
+                            }
+                        }, 300);
+                    }
+                    if (typeof window.flash === 'function') window.flash('Item removed from wishlist.', 'success');
+                } else {
+                    if (row) {
+                        row.style.opacity = '1';
+                        row.style.pointerEvents = 'auto';
+                    }
+                    if (typeof window.flash === 'function') window.flash('Failed to remove item.', 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                if (row) {
+                    row.style.opacity = '1';
+                    row.style.pointerEvents = 'auto';
+                }
+            }
+        }
+    };
+}
+</script>
 @endsection

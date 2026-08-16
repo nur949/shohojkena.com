@@ -45,7 +45,7 @@
  <h1 class="text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">cPanel Resource Monitor</h1>
  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
- <span>Live Auto-Sync (3s)</span>
+ <span>Live Sync Active</span>
  </span>
  </div>
  <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Real-time cPanel CPU, Physical RAM, Disk Quota, processes, and memory cleanup.</p>
@@ -381,6 +381,27 @@
  </button>
  </div>
 
+ <!-- Module 5: Instant Search Indexing (IndexNow) -->
+ <div class="p-5 border border-stone-200/70 rounded-xl bg-stone-50/50 hover:bg-white hover:border-emerald-200 transition-all flex flex-col justify-between space-y-4">
+ <div class="space-y-3">
+ <div class="flex items-center justify-between">
+ <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold shrink-0">
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"/></svg>
+ </div>
+ <span class="text-[11px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-md font-mono">
+ IndexNow
+ </span>
+ </div>
+ <div>
+ <h4 class="font-bold text-sm text-stone-800">Submit to Search Engines</h4>
+ <p class="text-xs text-stone-500 mt-0.5">Instantly pings IndexNow for all 42 URLs.</p>
+ </div>
+ </div>
+ <button type="button" onclick="runOptimization('{{ route('admin.optimization.submitIndexNow') }}', this)" class="w-full py-2.5 px-3 rounded-lg bg-white border border-stone-300 text-stone-700 font-bold text-xs hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 transition-colors shadow-2xs cursor-pointer">
+ Submit IndexNow
+ </button>
+ </div>
+
  </div>
  </div>
 
@@ -477,8 +498,19 @@
  });
  }
 
- // Auto Refresh stats every 3 seconds
- setInterval(fetchLiveStats, 3000);
+    // Smart Auto Refresh: Sync every 15 seconds only when user is viewing the page (saves CPU)
+    let autoSyncTimer = setInterval(() => {
+        if (!document.hidden) {
+            fetchLiveStats(false);
+        }
+    }, 15000);
+
+    // Refresh immediately when returning to tab
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+            fetchLiveStats(false);
+        }
+    });
 
  function runOptimization(url, btnElement) {
  if (!btnElement) return;
@@ -521,7 +553,9 @@
  } else {
  alert(data.message);
  }
+ // Fetch stats immediately and once again after LiteSpeed worker refresh
  fetchLiveStats(true);
+ setTimeout(() => fetchLiveStats(true), 1500);
  } else {
  const msg = data.message || 'Error occurred during optimization.';
  if (root && root.__x) {

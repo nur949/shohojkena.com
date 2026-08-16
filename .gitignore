@@ -23,5 +23,7 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 .lsphp_restart.txt
+error_log
+*.zip
 /bootstrap/cache/*.php
 !/bootstrap/cache/.gitignore

@@ -39,7 +39,7 @@ class SearchController extends Controller
  $q->where('name', 'like', "%{$search}%")
  ->orWhere('sku', 'like', "%{$search}%");
  })
- ->with(['brand'])
+ ->with(['brand', 'primaryImage', 'images'])
  ->take(8)
  ->get();
 

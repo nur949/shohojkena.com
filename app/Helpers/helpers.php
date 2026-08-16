@@ -61,20 +61,41 @@ if (!function_exists('cartCount')) {
 }
 
 if (!function_exists('wishlistCount')) {
- function wishlistCount(): int
- {
- if (auth()->check()) {
- return Wishlist::where('user_id', auth()->id())->count();
- }
- return 0;
- }
+    function wishlistCount(): int
+    {
+        if (auth()->check()) {
+            return count(getUserWishlistProductIds());
+        }
+        return 0;
+    }
+}
+
+if (!function_exists('getUserWishlistProductIds')) {
+    function getUserWishlistProductIds(): array
+    {
+        static $wishlistIds = null;
+        if ($wishlistIds !== null) {
+            return $wishlistIds;
+        }
+        if (!auth()->check()) {
+            return $wishlistIds = [];
+        }
+        return $wishlistIds = Wishlist::where('user_id', auth()->id())->pluck('product_id')->toArray();
+    }
+}
+
+if (!function_exists('isProductInWishlist')) {
+    function isProductInWishlist($productId): bool
+    {
+        return in_array($productId, getUserWishlistProductIds());
+    }
 }
 
 if (!function_exists('getSetting')) {
- function getSetting(string $key, $default = null)
- {
- return Setting::get($key, $default);
- }
+    function getSetting(string $key, $default = null)
+    {
+        return Setting::get($key, $default);
+    }
 }
 
 if (!function_exists('getCategories')) {

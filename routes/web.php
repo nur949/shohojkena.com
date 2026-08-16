@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Route;
 
 // ============ CUSTOMER ROUTES ============
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/api/home-reviews', [HomeController::class, 'fetchReviewsApi'])->name('home.reviews.api');
 
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/products/ajax-filter', [ProductController::class, 'ajaxFilter'])->name('products.ajaxFilter');
@@ -44,6 +45,12 @@ Route::get('/contact', [PageController::class, 'contact'])->name('page.contact')
 Route::post('/contact', [PageController::class, 'contactStore'])->name('page.contact.store')->middleware('throttle:forms');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('page.privacy');
 Route::get('/terms', [PageController::class, 'terms'])->name('page.terms');
+Route::get('/return-refund-policy', [PageController::class, 'returnRefundPolicy'])->name('page.return-refund-policy');
+Route::get('/refund-policy', [PageController::class, 'returnRefundPolicy'])->name('page.refund-policy');
+Route::get('/return-policy', [PageController::class, 'returnRefundPolicy'])->name('page.return-policy');
+Route::get('/returns', [PageController::class, 'returnRefundPolicy'])->name('page.returns');
+Route::get('/sitemap', [PageController::class, 'htmlSitemap'])->name('page.sitemap');
+Route::get('/html-sitemap', [PageController::class, 'htmlSitemap'])->name('page.htmlSitemap');
 
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe'])->name('newsletter.subscribe')->middleware('throttle:forms');
 
@@ -101,6 +108,7 @@ Route::middleware('auth')->group(function () {
  Route::put('/password', [AccountController::class, 'updatePassword'])->name('password.update');
  Route::get('/settings', [AccountController::class, 'settings'])->name('settings');
  Route::put('/settings', [AccountController::class, 'updateSettings'])->name('settings.update');
+ Route::get('/export-data', [AccountController::class, 'exportData'])->name('exportData');
  });
 });
 
@@ -170,6 +178,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
  Route::post('/optimization/free-ram', [App\Http\Controllers\Admin\ServerOptimizationController::class, 'freeRam'])->name('optimization.freeRam');
  Route::post('/optimization/clear-sessions', [App\Http\Controllers\Admin\ServerOptimizationController::class, 'clearSessions'])->name('optimization.clearSessions');
  Route::post('/optimization/optimize-all', [App\Http\Controllers\Admin\ServerOptimizationController::class, 'optimizeAll'])->name('optimization.optimizeAll');
+ Route::post('/optimization/submit-indexing', [App\Http\Controllers\Admin\ServerOptimizationController::class, 'submitIndexNow'])->name('optimization.submitIndexNow');
  });
 
  Route::get('/reports', [ReportController::class, 'index'])->name('reports.index')->middleware('permission:manage_reports');
@@ -182,102 +191,113 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 Route::get('/orders/{orderNo}/invoice', [App\Http\Controllers\OrderInvoiceController::class, 'show'])->name('orders.invoice');
 
 Route::get('/sitemap.xml', function () {
- $xml = \Illuminate\Support\Facades\Cache::remember('sitemap_xml_v3', 3600, function () {
- $products = \App\Models\Product::active()->with(['primaryImage', 'images'])->get();
- $categories = \App\Models\Category::where('status', true)->get();
- $landingPages = \App\Models\LandingPage::where('status', true)->get();
- 
- $xml = '<?xml version="1.0" encoding="UTF-8"?>';
- $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">';
- 
- // Add home page
- $xml .= '<url>';
- $xml .= '<loc>' . route('home') . '</loc>';
- $xml .= '<lastmod>' . date('Y-m-d') . '</lastmod>';
- $xml .= '<changefreq>daily</changefreq>';
- $xml .= '<priority>1.0</priority>';
- $xml .= '</url>';
- 
- // Add static pages
- $pages = ['page.about', 'page.contact', 'page.privacy', 'page.terms', 'products.index'];
- foreach ($pages as $p) {
- if (\Illuminate\Support\Facades\Route::has($p)) {
- $xml .= '<url>';
- $xml .= '<loc>' . route($p) . '</loc>';
- $xml .= '<lastmod>' . date('Y-m-d') . '</lastmod>';
- $xml .= '<changefreq>weekly</changefreq>';
- $xml .= '<priority>0.7</priority>';
- $xml .= '</url>';
- }
- }
- 
- // Add categories
- foreach ($categories as $cat) {
- $xml .= '<url>';
- $xml .= '<loc>' . route('category.show', $cat->slug) . '</loc>';
- $xml .= '<lastmod>' . ($cat->updated_at ? $cat->updated_at->format('Y-m-d') : date('Y-m-d')) . '</lastmod>';
- $xml .= '<changefreq>weekly</changefreq>';
- $xml .= '<priority>0.8</priority>';
- $catImg = $cat->image_url;
- if ($catImg) {
- $catImgUrl = str_starts_with($catImg, 'http') ? $catImg : url($catImg);
- $xml .= '<image:image>';
- $xml .= '<image:loc>' . htmlspecialchars($catImgUrl) . '</image:loc>';
- $xml .= '<image:title>' . htmlspecialchars($cat->name) . '</image:title>';
- $xml .= '</image:image>';
- }
- $xml .= '</url>';
- }
- 
- // Add products
- foreach ($products as $prod) {
- $xml .= '<url>';
- $xml .= '<loc>' . route('product.show', $prod->slug) . '</loc>';
- $xml .= '<lastmod>' . ($prod->updated_at ? $prod->updated_at->format('Y-m-d') : date('Y-m-d')) . '</lastmod>';
- $xml .= '<changefreq>daily</changefreq>';
- $xml .= '<priority>0.9</priority>';
- 
- // Add primary image if available
- $prodImg = $prod->primary_image_url;
- if ($prodImg) {
- $prodImgUrl = str_starts_with($prodImg, 'http') ? $prodImg : url($prodImg);
- $prodCaption = $prod->name . ($prod->brand ? ' by ' . $prod->brand->name : '') . ' - 100% Original beauty product in Bangladesh.';
- $xml .= '<image:image>';
- $xml .= '<image:loc>' . htmlspecialchars($prodImgUrl) . '</image:loc>';
- $xml .= '<image:title>' . htmlspecialchars($prod->name) . '</image:title>';
- $xml .= '<image:caption>' . htmlspecialchars($prodCaption) . '</image:caption>';
- $xml .= '</image:image>';
- }
- $xml .= '</url>';
- }
+    $xml = \Illuminate\Support\Facades\Cache::remember('sitemap_xml_v4', 3600, function () {
+        $products = \App\Models\Product::active()->with(['primaryImage', 'images', 'brand'])->get();
+        $categories = \App\Models\Category::where('status', true)->get();
+        $landingPages = \App\Models\LandingPage::where('status', true)->get();
+        $nowAtom = date('Y-m-d\TH:i:sP');
+        
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>';
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">';
+        
+        // Add home page
+        $xml .= '<url>';
+        $xml .= '<loc>' . route('home') . '</loc>';
+        $xml .= '<lastmod>' . $nowAtom . '</lastmod>';
+        $xml .= '<changefreq>daily</changefreq>';
+        $xml .= '<priority>1.0</priority>';
+        $xml .= '</url>';
+        
+        // Add static & directory pages
+        $pages = [
+            'products.index' => ['freq' => 'daily', 'priority' => '0.9'],
+            'page.sitemap' => ['freq' => 'daily', 'priority' => '0.85'],
+            'page.about' => ['freq' => 'weekly', 'priority' => '0.7'],
+            'page.contact' => ['freq' => 'weekly', 'priority' => '0.7'],
+            'page.return-refund-policy' => ['freq' => 'monthly', 'priority' => '0.6'],
+            'page.privacy' => ['freq' => 'monthly', 'priority' => '0.5'],
+            'page.terms' => ['freq' => 'monthly', 'priority' => '0.5'],
+        ];
+        foreach ($pages as $p => $meta) {
+            if (\Illuminate\Support\Facades\Route::has($p)) {
+                $xml .= '<url>';
+                $xml .= '<loc>' . route($p) . '</loc>';
+                $xml .= '<lastmod>' . $nowAtom . '</lastmod>';
+                $xml .= '<changefreq>' . $meta['freq'] . '</changefreq>';
+                $xml .= '<priority>' . $meta['priority'] . '</priority>';
+                $xml .= '</url>';
+            }
+        }
+        
+        // Add categories
+        foreach ($categories as $cat) {
+            $catLastMod = $cat->updated_at ? $cat->updated_at->toAtomString() : $nowAtom;
+            $xml .= '<url>';
+            $xml .= '<loc>' . route('category.show', $cat->slug) . '</loc>';
+            $xml .= '<lastmod>' . $catLastMod . '</lastmod>';
+            $xml .= '<changefreq>weekly</changefreq>';
+            $xml .= '<priority>0.85</priority>';
+            $catImg = $cat->image_url;
+            if ($catImg) {
+                $catImgUrl = str_starts_with($catImg, 'http') ? $catImg : url($catImg);
+                $xml .= '<image:image>';
+                $xml .= '<image:loc>' . htmlspecialchars($catImgUrl, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</image:loc>';
+                $xml .= '<image:title>' . htmlspecialchars($cat->name, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</image:title>';
+                $xml .= '</image:image>';
+            }
+            $xml .= '</url>';
+        }
+        
+        // Add products
+        foreach ($products as $prod) {
+            $prodLastMod = $prod->updated_at ? $prod->updated_at->toAtomString() : $nowAtom;
+            $xml .= '<url>';
+            $xml .= '<loc>' . route('product.show', $prod->slug) . '</loc>';
+            $xml .= '<lastmod>' . $prodLastMod . '</lastmod>';
+            $xml .= '<changefreq>daily</changefreq>';
+            $xml .= '<priority>0.9</priority>';
+            
+            // Add primary image if available
+            $prodImg = $prod->primary_image_url;
+            if ($prodImg) {
+                $prodImgUrl = str_starts_with($prodImg, 'http') ? $prodImg : url($prodImg);
+                $prodCaption = $prod->name . ($prod->brand ? ' by ' . $prod->brand->name : '') . ' - 100% Original beauty product in Bangladesh.';
+                $xml .= '<image:image>';
+                $xml .= '<image:loc>' . htmlspecialchars($prodImgUrl, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</image:loc>';
+                $xml .= '<image:title>' . htmlspecialchars($prod->name, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</image:title>';
+                $xml .= '<image:caption>' . htmlspecialchars($prodCaption, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</image:caption>';
+                $xml .= '</image:image>';
+            }
+            $xml .= '</url>';
+        }
 
- // Add landing pages
- foreach ($landingPages as $lp) {
- if (\Illuminate\Support\Facades\Route::has('landing.show')) {
- $xml .= '<url>';
- $xml .= '<loc>' . route('landing.show', $lp->slug) . '</loc>';
- $xml .= '<lastmod>' . ($lp->updated_at ? $lp->updated_at->format('Y-m-d') : date('Y-m-d')) . '</lastmod>';
- $xml .= '<changefreq>daily</changefreq>';
- $xml .= '<priority>0.85</priority>';
- 
- // Add banner as image if available
- $lpImg = $lp->banner ? asset('storage/' . $lp->banner) : ($lp->product ? $lp->product->primary_image_url : null);
- if ($lpImg) {
- $xml .= '<image:image>';
- $xml .= '<image:loc>' . htmlspecialchars($lpImg) . '</image:loc>';
- $xml .= '<image:title>' . htmlspecialchars($lp->title) . '</image:title>';
- $xml .= '<image:caption>' . htmlspecialchars($lp->title . ' - Special Deal in Bangladesh') . '</image:caption>';
- $xml .= '</image:image>';
- }
- $xml .= '</url>';
- }
- }
- 
- $xml .= '</urlset>';
- return $xml;
- });
- 
- return response($xml)->header('Content-Type', 'application/xml');
+        // Add landing pages
+        foreach ($landingPages as $lp) {
+            if (\Illuminate\Support\Facades\Route::has('landing.show')) {
+                $lpLastMod = $lp->updated_at ? $lp->updated_at->toAtomString() : $nowAtom;
+                $xml .= '<url>';
+                $xml .= '<loc>' . route('landing.show', $lp->slug) . '</loc>';
+                $xml .= '<lastmod>' . $lpLastMod . '</lastmod>';
+                $xml .= '<changefreq>daily</changefreq>';
+                $xml .= '<priority>0.85</priority>';
+                
+                $lpImg = $lp->banner ? asset('storage/' . $lp->banner) : ($lp->product ? $lp->product->primary_image_url : null);
+                if ($lpImg) {
+                    $xml .= '<image:image>';
+                    $xml .= '<image:loc>' . htmlspecialchars($lpImg, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</image:loc>';
+                    $xml .= '<image:title>' . htmlspecialchars($lp->title, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</image:title>';
+                    $xml .= '<image:caption>' . htmlspecialchars($lp->title . ' - Special Deal in Bangladesh', ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</image:caption>';
+                    $xml .= '</image:image>';
+                }
+                $xml .= '</url>';
+            }
+        }
+        
+        $xml .= '</urlset>';
+        return $xml;
+    });
+    
+    return response($xml)->header('Content-Type', 'application/xml; charset=utf-8');
 })->name('sitemap');
 
 require __DIR__.'/auth.php';

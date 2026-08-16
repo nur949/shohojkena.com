@@ -4,7 +4,7 @@
     "src": "public/fonts/kalaa/kalaa-regular.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-RnQslXyB.css",
+    "file": "assets/app-DYR6xW9S.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -13,7 +13,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-iSUt3O2Z.js",
+    "file": "assets/app-AkFxvQww.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

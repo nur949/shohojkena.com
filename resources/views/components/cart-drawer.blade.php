@@ -2,7 +2,6 @@
     class="relative z-50"
     x-show="isOpen"
     x-cloak
-    x-init="htmlContent = document.getElementById('cart-drawer-items-container')?.innerHTML || ''"
 >
     <!-- Backdrop overlay -->
     <div x-show="isOpen" 
@@ -52,7 +51,7 @@
                     <div class="animate-spin rounded-full h-9 w-9 border-3 border-rose-600 border-t-transparent shadow-sm"></div>
                     <span class="text-xs font-bold text-stone-600 mt-2.5 tracking-wide">Loading cart...</span>
                 </div>
-                <div id="cart-drawer-items-container" class="h-full" x-html="htmlContent">
+                <div id="cart-drawer-items-container" class="h-full">
                     <!-- Default Skeleton Loader while cart initializes -->
                     <div class="space-y-3.5">
                         <div class="flex items-center gap-3 p-3 bg-stone-50 rounded-xl border border-stone-100 animate-pulse">

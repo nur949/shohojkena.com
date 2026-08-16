@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Shopping Cart — ShohojKena')
+@section('title', 'Shopping Cart — ' . getSetting('site_name', 'ShohojKena'))
 
 @section('content')
 <div class="container-app py-8">
@@ -145,92 +145,110 @@
  }
 
  function sendQtyUpdate(itemId, qty) {
- const input = document.getElementById('qty-' + itemId);
- fetch('{{ url('/') }}/cart/' + itemId, {
- method: 'POST',
- headers: { 
- 'Content-Type': 'application/json', 
- 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 
- 'X-HTTP-Method-Override': 'PUT',
- 'Accept': 'application/json'
- },
- body: JSON.stringify({ quantity: qty })
- })
- .then(r => {
- if (!r.ok) {
- return r.json().then(err => { throw err; });
- }
- return r.json();
- })
- .then(data => {
- if (data.success) {
- // Update input value
- input.value = qty;
- 
- // Update item subtotal
- const itemSubtotal = document.getElementById('item-subtotal-' + itemId);
- if (itemSubtotal) {
- itemSubtotal.textContent = data.item_subtotal;
- }
- 
- // Update Summary Totals
- updateOrderSummary(data);
- 
- // Update badges
- updateCartBadges(data.cart_count);
- }
- })
- .catch(err => {
- window.flash(err.message || 'Error occurred updating cart', 'error');
- });
- }
+    if (typeof window.clearPageCache === 'function') window.clearPageCache();
+    const input = document.getElementById('qty-' + itemId);
+    fetch('{{ url('/') }}/cart/' + itemId, {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json', 
+        'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 
+        'X-HTTP-Method-Override': 'PUT',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({ quantity: qty })
+    })
+    .then(r => {
+      if (!r.ok) {
+        return r.json().then(err => { throw err; });
+      }
+      return r.json();
+    })
+    .then(data => {
+      if (data.success) {
+        // Update input value
+        input.value = qty;
+        
+        // Update item subtotal
+        const itemSubtotal = document.getElementById('item-subtotal-' + itemId);
+        if (itemSubtotal) {
+          itemSubtotal.textContent = data.item_subtotal;
+        }
+        
+        // Update Summary Totals
+        updateOrderSummary(data);
+        
+        // Update badges
+        updateCartBadges(data.cart_count);
+        if (typeof window.updateCartBadge === 'function') {
+          window.updateCartBadge(data.cart_count);
+        }
 
- // 2. Item Removal AJAX
- function removeItem(itemId, event) {
- if (event) event.preventDefault();
- if (!confirm('Are you sure you want to remove this item from the cart?')) return;
- 
- fetch('{{ url('/') }}/cart/remove/' + itemId, {
- method: 'GET',
- headers: { 
- 'Accept': 'application/json',
- 'X-Requested-With': 'XMLHttpRequest'
- }
- })
- .then(r => r.json())
- .then(data => {
- if (data.success) {
- // Remove row
- const itemRow = document.getElementById('cart-item-' + itemId);
- if (itemRow) {
- itemRow.style.opacity = '0';
- setTimeout(() => {
- itemRow.remove();
- // If empty reload to trigger blank state view
- if (data.cart_count === 0) {
- location.reload();
- }
- }, 300);
- }
- 
- // Update Summary Totals
- updateOrderSummary(data);
- 
- // Update badges
- updateCartBadges(data.cart_count);
- 
- // If coupon was invalidated and removed
- if (data.coupon_removed) {
- renderCouponInput();
- }
- 
- window.flash(data.message || 'Item removed from cart.', 'success');
- }
- })
- .catch(err => {
- window.flash('Error occurred removing item from cart.', 'error');
- });
- }
+        // Sync drawer if open or initialized
+        if (window.cartDrawerInstance && data.drawer_html) {
+          window.cartDrawerInstance.updateDrawerHtml(data.drawer_html);
+        }
+      }
+    })
+    .catch(err => {
+      window.flash(err.message || 'Error occurred updating cart', 'error');
+    });
+  }
+
+  // 2. Item Removal AJAX
+  function removeItem(itemId, event) {
+    if (event) event.preventDefault();
+    if (!confirm('Are you sure you want to remove this item from the cart?')) return;
+    if (typeof window.clearPageCache === 'function') window.clearPageCache();
+    
+    fetch('{{ url('/') }}/cart/remove/' + itemId, {
+      method: 'GET',
+      headers: { 
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        // Remove row
+        const itemRow = document.getElementById('cart-item-' + itemId);
+        if (itemRow) {
+          itemRow.style.opacity = '0';
+          setTimeout(() => {
+            itemRow.remove();
+            // If empty reload to trigger blank state view
+            if (data.cart_count === 0) {
+              window.location.reload();
+            }
+          }, 300);
+        }
+        
+        // Update Summary Totals
+        updateOrderSummary(data);
+        
+        // Update badges
+        updateCartBadges(data.cart_count);
+        if (typeof window.updateCartBadge === 'function') {
+          window.updateCartBadge(data.cart_count);
+        }
+
+        // Sync drawer
+        if (window.cartDrawerInstance && data.drawer_html) {
+          window.cartDrawerInstance.updateDrawerHtml(data.drawer_html);
+        }
+        
+        // If coupon was invalidated and removed
+        if (data.coupon_removed) {
+          renderCouponInput();
+        }
+        
+        window.flash(data.message || 'Item removed from cart.', 'success');
+      }
+    })
+    .catch(err => {
+      window.flash('Error occurred removing item from cart.', 'error');
+    });
+  }
 
  // 3. Apply Coupon AJAX
  function applyCoupon(event) {

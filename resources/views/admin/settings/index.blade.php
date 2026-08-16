@@ -4,37 +4,55 @@
 @section('page_title', 'System Settings')
 
 @section('content')
+@php
+    $initialTab = 'general';
+    if ($errors->hasAny(['site_logo', 'site_favicon'])) {
+        $initialTab = 'branding';
+    } elseif ($errors->hasAny(['currency_symbol', 'free_shipping_above', 'shipping_charge_inside', 'shipping_charge_outside', 'enable_order_limit'])) {
+        $initialTab = 'shipping';
+    } elseif ($errors->hasAny(['facebook_url', 'instagram_url', 'twitter_url', 'youtube_url', 'whatsapp_number', 'messenger_url'])) {
+        $initialTab = 'social';
+    } elseif ($errors->hasAny(['google_site_verification', 'google_analytics_id', 'facebook_pixel_id', 'custom_head_tags'])) {
+        $initialTab = 'tracking';
+    }
+@endphp
 <div x-data="{
- activeTab: Alpine.$persist ? Alpine.$persist('general').as('admin_settings_tab') : 'general',
- isDirty: false,
- logoPreview: null,
- faviconPreview: null,
- whatsappNum: '{{ getSetting('whatsapp_number', '') }}',
- copyToast: false,
- 
- previewImage(event, type) {
- const file = event.target.files[0];
- if (file) {
- this.isDirty = true;
- const reader = new FileReader();
- reader.onload = (e) => {
- if (type === 'logo') this.logoPreview = e.target.result;
- if (type === 'favicon') this.faviconPreview = e.target.result;
- };
- reader.readAsDataURL(file);
- }
- },
- 
- copyToClipboard(text) {
- navigator.clipboard.writeText(text);
- this.copyToast = true;
- setTimeout(() => this.copyToast = false, 2500);
- }
+    activeTab: '{{ $initialTab }}',
+    isDirty: false,
+    isSubmitting: false,
+    logoPreview: null,
+    faviconPreview: null,
+    whatsappNum: '{{ getSetting('whatsapp_number', '') }}',
+    copyToast: false,
+    
+    previewImage(event, type) {
+        const file = event.target.files[0];
+        if (file) {
+            this.isDirty = true;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                if (type === 'logo') this.logoPreview = e.target.result;
+                if (type === 'favicon') this.faviconPreview = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    },
+    
+    copyToClipboard(text) {
+        navigator.clipboard.writeText(text);
+        this.copyToast = true;
+        setTimeout(() => this.copyToast = false, 2500);
+    },
+
+    submitForm() {
+        this.isSubmitting = true;
+        this.$refs.settingsForm.submit();
+    }
 }" 
 @input="isDirty = true"
 @change="isDirty = true"
-@keydown.window.ctrl.s.prevent="$refs.settingsForm.submit()"
-@keydown.window.cmd.s.prevent="$refs.settingsForm.submit()"
+@keydown.window.ctrl.s.prevent="submitForm()"
+@keydown.window.cmd.s.prevent="submitForm()"
 class="max-w-7xl mx-auto space-y-6">
 
  <!-- Flash Notifications -->
@@ -47,7 +65,7 @@ class="max-w-7xl mx-auto space-y-6">
  </svg>
  </div>
  <div>
- <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-950">System Notice</h4>
+ <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-950">Settings Saved</h4>
  <p class="text-sm font-medium mt-0.5">{{ session('success') }}</p>
  </div>
  </div>
@@ -64,7 +82,7 @@ class="max-w-7xl mx-auto space-y-6">
  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
  </div>
  <div>
- <h4 class="text-xs font-bold uppercase tracking-wider text-rose-950">Validation Failure</h4>
+ <h4 class="text-xs font-bold uppercase tracking-wider text-rose-950">Validation Notice</h4>
  <ul class="text-xs mt-1 space-y-1 font-medium list-disc list-inside">
  @foreach($errors->all() as $error)
  <li>{{ $error }}</li>
@@ -75,7 +93,7 @@ class="max-w-7xl mx-auto space-y-6">
  </div>
  @endif
 
- <form x-ref="settingsForm" method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data">
+ <form x-ref="settingsForm" method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" novalidate @submit="isSubmitting = true">
  @csrf
 
  <!-- Top Header & Save Bar -->
@@ -91,7 +109,7 @@ class="max-w-7xl mx-auto space-y-6">
  <div class="flex items-center gap-2">
  <h1 class="text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">System Settings</h1>
  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
- v2.4 Active
+ Live Store Config
  </span>
  </div>
  <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Manage store configuration, branding, shipping rates, rate limits, and integrations.</p>
@@ -102,12 +120,16 @@ class="max-w-7xl mx-auto space-y-6">
  <span x-show="isDirty" x-cloak class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200 animate-pulse">
  <span class="w-2 h-2 rounded-full bg-amber-500"></span> Unsaved changes
  </span>
- <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white text-xs sm:text-sm font-extrabold transition-all shadow-md hover:shadow-lg hover:shadow-rose-500/20 active:scale-95 cursor-pointer">
- <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+ <button type="submit" :disabled="isSubmitting" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white text-xs sm:text-sm font-extrabold transition-all shadow-md hover:shadow-lg hover:shadow-rose-500/20 active:scale-95 cursor-pointer disabled:opacity-50">
+ <svg x-show="!isSubmitting" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"></path>
  </svg>
- <span>Save All Changes</span>
- <span class="hidden lg:inline-block text-[10px] bg-rose-700/60 px-1.5 py-0.5 rounded text-rose-100 font-mono">S</span>
+ <svg x-show="isSubmitting" x-cloak class="animate-spin w-4 h-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+ <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+ <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+ </svg>
+ <span x-text="isSubmitting ? 'Saving...' : 'Save All Changes'">Save All Changes</span>
+ <span class="hidden lg:inline-block text-[10px] bg-rose-700/60 px-1.5 py-0.5 rounded text-rose-100 font-mono">Ctrl+S</span>
  </button>
  </div>
  </div>
@@ -129,7 +151,8 @@ class="max-w-7xl mx-auto space-y-6">
  <!-- 1. General Settings Tab -->
  <button type="button" @click="activeTab = 'general'" 
  :class="activeTab === 'general' ? 'bg-rose-500 text-white font-bold shadow-md shadow-rose-500/20' : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100 font-semibold'" 
- class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs sm:text-sm transition-all text-left whitespace-nowrap shrink-0 lg:w-full group">
+ class="flex items-center justify-between px-4 py-3 rounded-xl text-xs sm:text-sm transition-all text-left whitespace-nowrap shrink-0 lg:w-full group">
+ <div class="flex items-center gap-3 min-w-0">
  <div :class="activeTab === 'general' ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500 group-hover:bg-rose-50 group-hover:text-rose-500'" class="p-2 rounded-lg transition-colors shrink-0">
  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
@@ -139,12 +162,17 @@ class="max-w-7xl mx-auto space-y-6">
  <span class="truncate">General Info</span>
  <span :class="activeTab === 'general' ? 'text-rose-100' : 'text-stone-400'" class="text-[10px] font-normal hidden lg:inline truncate">Site name, phone & copyright</span>
  </div>
+ </div>
+ @if($errors->hasAny(['site_name', 'site_tagline', 'site_email', 'site_phone', 'site_address', 'footer_text']))
+ <span class="w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white shrink-0"></span>
+ @endif
  </button>
 
  <!-- 2. Branding & Media -->
  <button type="button" @click="activeTab = 'branding'" 
  :class="activeTab === 'branding' ? 'bg-rose-500 text-white font-bold shadow-md shadow-rose-500/20' : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100 font-semibold'" 
- class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs sm:text-sm transition-all text-left whitespace-nowrap shrink-0 lg:w-full group">
+ class="flex items-center justify-between px-4 py-3 rounded-xl text-xs sm:text-sm transition-all text-left whitespace-nowrap shrink-0 lg:w-full group">
+ <div class="flex items-center gap-3 min-w-0">
  <div :class="activeTab === 'branding' ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500 group-hover:bg-rose-50 group-hover:text-rose-500'" class="p-2 rounded-lg transition-colors shrink-0">
  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"/>
@@ -154,12 +182,17 @@ class="max-w-7xl mx-auto space-y-6">
  <span class="truncate">Branding & Media</span>
  <span :class="activeTab === 'branding' ? 'text-rose-100' : 'text-stone-400'" class="text-[10px] font-normal hidden lg:inline truncate">Header logo & browser favicon</span>
  </div>
+ </div>
+ @if($errors->hasAny(['site_logo', 'site_favicon']))
+ <span class="w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white shrink-0"></span>
+ @endif
  </button>
 
  <!-- 3. Shipping & Financial Limits -->
  <button type="button" @click="activeTab = 'shipping'" 
  :class="activeTab === 'shipping' ? 'bg-rose-500 text-white font-bold shadow-md shadow-rose-500/20' : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100 font-semibold'" 
- class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs sm:text-sm transition-all text-left whitespace-nowrap shrink-0 lg:w-full group">
+ class="flex items-center justify-between px-4 py-3 rounded-xl text-xs sm:text-sm transition-all text-left whitespace-nowrap shrink-0 lg:w-full group">
+ <div class="flex items-center gap-3 min-w-0">
  <div :class="activeTab === 'shipping' ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500 group-hover:bg-rose-50 group-hover:text-rose-500'" class="p-2 rounded-lg transition-colors shrink-0">
  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM18.75 18.75a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/>
@@ -170,12 +203,17 @@ class="max-w-7xl mx-auto space-y-6">
  <span class="truncate">Shipping & Rates</span>
  <span :class="activeTab === 'shipping' ? 'text-rose-100' : 'text-stone-400'" class="text-[10px] font-normal hidden lg:inline truncate">Delivery fees & currency</span>
  </div>
+ </div>
+ @if($errors->hasAny(['currency_symbol', 'free_shipping_above', 'shipping_charge_inside', 'shipping_charge_outside', 'enable_order_limit']))
+ <span class="w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white shrink-0"></span>
+ @endif
  </button>
 
  <!-- 4. Social & Support -->
  <button type="button" @click="activeTab = 'social'" 
  :class="activeTab === 'social' ? 'bg-rose-500 text-white font-bold shadow-md shadow-rose-500/20' : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100 font-semibold'" 
- class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs sm:text-sm transition-all text-left whitespace-nowrap shrink-0 lg:w-full group">
+ class="flex items-center justify-between px-4 py-3 rounded-xl text-xs sm:text-sm transition-all text-left whitespace-nowrap shrink-0 lg:w-full group">
+ <div class="flex items-center gap-3 min-w-0">
  <div :class="activeTab === 'social' ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500 group-hover:bg-rose-50 group-hover:text-rose-500'" class="p-2 rounded-lg transition-colors shrink-0">
  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a.75.75 0 01-1.074-.85c.243-.919.65-1.782 1.206-2.53C4.103 16.14 3 14.183 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/>
@@ -185,12 +223,17 @@ class="max-w-7xl mx-auto space-y-6">
  <span class="truncate">Social & Support</span>
  <span :class="activeTab === 'social' ? 'text-rose-100' : 'text-stone-400'" class="text-[10px] font-normal hidden lg:inline truncate">WhatsApp & social links</span>
  </div>
+ </div>
+ @if($errors->hasAny(['facebook_url', 'instagram_url', 'twitter_url', 'youtube_url', 'whatsapp_number', 'messenger_url']))
+ <span class="w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white shrink-0"></span>
+ @endif
  </button>
 
  <!-- 5. SEO & Tracking -->
  <button type="button" @click="activeTab = 'tracking'" 
  :class="activeTab === 'tracking' ? 'bg-rose-500 text-white font-bold shadow-md shadow-rose-500/20' : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100 font-semibold'" 
- class="flex items-center gap-3 px-4 py-3 rounded-xl text-xs sm:text-sm transition-all text-left whitespace-nowrap shrink-0 lg:w-full group">
+ class="flex items-center justify-between px-4 py-3 rounded-xl text-xs sm:text-sm transition-all text-left whitespace-nowrap shrink-0 lg:w-full group">
+ <div class="flex items-center gap-3 min-w-0">
  <div :class="activeTab === 'tracking' ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500 group-hover:bg-rose-50 group-hover:text-rose-500'" class="p-2 rounded-lg transition-colors shrink-0">
  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"/>
@@ -200,6 +243,10 @@ class="max-w-7xl mx-auto space-y-6">
  <span class="truncate">SEO & Tracking</span>
  <span :class="activeTab === 'tracking' ? 'text-rose-100' : 'text-stone-400'" class="text-[10px] font-normal hidden lg:inline truncate">GA4, Pixel & Search Console</span>
  </div>
+ </div>
+ @if($errors->hasAny(['google_site_verification', 'google_analytics_id', 'facebook_pixel_id', 'custom_head_tags']))
+ <span class="w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white shrink-0"></span>
+ @endif
  </button>
 
  </div>
@@ -666,8 +713,8 @@ class="max-w-7xl mx-auto space-y-6">
  </span>
  <span class="text-xs font-bold text-stone-200">You have unsaved changes!</span>
  </div>
- <button type="button" @click="$refs.settingsForm.submit()" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold transition-all active:scale-95 cursor-pointer">
- Save Now
+ <button type="button" @click="submitForm()" :disabled="isSubmitting" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold transition-all active:scale-95 cursor-pointer disabled:opacity-50">
+ <span x-text="isSubmitting ? 'Saving...' : 'Save Now'">Save Now</span>
  </button>
  </div>
 

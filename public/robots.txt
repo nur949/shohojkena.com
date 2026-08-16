@@ -1,10 +1,40 @@
 User-agent: *
 Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: Googlebot-Favicons
+Allow: /
+Allow: /favicon.ico
+Allow: /favicon.png
+Allow: /favicon*.png
+Allow: /icon*.png
+Allow: /apple-touch-icon.png
+Allow: /manifest.json
+Allow: /build/
+Allow: /storage/
+Allow: /assets/
+Allow: /fonts/
+Allow: /sitemap.xml
+Allow: /sitemap
+Allow: /html-sitemap
+Allow: /products
+Allow: /product/
+Allow: /category/
+Allow: /lp/
+
 Disallow: /admin/
 Disallow: /account/
+Disallow: /search
+Disallow: /api/
 Disallow: /cart
 Disallow: /checkout
+Disallow: /wishlist
+Disallow: /buy-now/
+Disallow: /buy-combo
 Disallow: /login
 Disallow: /register
+Disallow: /dashboard
 
 Sitemap: https://shohojkena.com/sitemap.xml

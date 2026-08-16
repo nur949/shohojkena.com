@@ -1,84 +1,123 @@
 <IfModule mod_rewrite.c>
- <IfModule mod_negotiation.c>
- Options -MultiViews -Indexes
- </IfModule>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
 
- RewriteEngine On
+    RewriteEngine On
 
- # Handle Authorization Header
- RewriteCond %{HTTP:Authorization} .
- RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
- # Handle X-XSRF-Token Header
- RewriteCond %{HTTP:x-xsrf-token} .
- RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+    # Handle X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
- # Redirect Trailing Slashes If Not A Folder...
- RewriteCond %{REQUEST_FILENAME} !-d
- RewriteCond %{REQUEST_URI} (.+)/$
- RewriteRule ^ %1 [L,R=301]
+    # 301 Redirect direct /public/ requests to clean URLs
+    RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /+public/([^\ \?]+) [NC]
+    RewriteRule ^ https://shohojkena.com/%1 [R=301,L]
 
- # Allow direct access to setup.php
- RewriteRule ^setup\.php$ - [L]
+    RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /+public/?(\?.*)?\ HTTP/ [NC]
+    RewriteRule ^ https://shohojkena.com/ [R=301,L]
 
- # Send Requests To Front Controller...
- RewriteCond %{REQUEST_FILENAME} !-d
- RewriteCond %{REQUEST_FILENAME} !-f
- RewriteRule ^ index.php [L]
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Fallback 301 for legacy product .jpeg/.jpg/.png image requests to .webp
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{DOCUMENT_ROOT}/storage/products/$1-1.webp -f
+    RewriteRule ^storage/products/(.+)\.(jpe?g|png)$ /storage/products/$1-1.webp [R=301,L]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{DOCUMENT_ROOT}/storage/products/$1.webp -f
+    RewriteRule ^storage/products/(.+)\.(jpe?g|png)$ /storage/products/$1.webp [R=301,L]
+
+    # Allow direct access to setup.php
+    RewriteRule ^setup\.php$ - [L]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
 </IfModule>
 
-# Robust Browser Caching for Static Assets (Expires headers)
+# Ultra-Fast Browser Caching for Static Assets (Expires headers)
 <IfModule mod_expires.c>
- ExpiresActive On
- ExpiresDefault "access plus 1 month"
- 
- # CSS and JavaScript
- ExpiresByType text/css "access plus 1 year"
- ExpiresByType text/javascript "access plus 1 year"
- ExpiresByType application/javascript "access plus 1 year"
- ExpiresByType application/x-javascript "access plus 1 year"
- 
- # Images and Media
- ExpiresByType image/jpeg "access plus 1 year"
- ExpiresByType image/png "access plus 1 year"
- ExpiresByType image/gif "access plus 1 year"
- ExpiresByType image/webp "access plus 1 year"
- ExpiresByType image/avif "access plus 1 year"
- ExpiresByType image/svg+xml "access plus 1 year"
- ExpiresByType image/x-icon "access plus 1 year"
- 
- # Fonts
- ExpiresByType font/ttf "access plus 1 year"
- ExpiresByType font/otf "access plus 1 year"
- ExpiresByType font/woff "access plus 1 year"
- ExpiresByType font/woff2 "access plus 1 year"
- ExpiresByType application/font-woff "access plus 1 year"
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+    
+    # CSS and JavaScript
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType application/x-javascript "access plus 1 year"
+    
+    # Images and Media
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/avif "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    
+    # Fonts
+    ExpiresByType font/ttf "access plus 1 year"
+    ExpiresByType font/otf "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
 </IfModule>
 
-# Force Browser Revalidation for HTML and dynamic PHP documents (freshness)
+# High Performance Headers & Cache Control
 <IfModule mod_headers.c>
- # Enable HSTS (HTTP Strict Transport Security) for SSL optimization
- Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
- 
- # Browser caching control for static files
- <FilesMatch "\.(css|js|gif|png|jpg|jpeg|webp|avif|svg|ico|woff|woff2|ttf|otf)$">
- Header set Cache-Control "public, max-age=31536000, immutable"
- </FilesMatch>
+    # Enable HSTS (HTTP Strict Transport Security) for SSL optimization
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    
+    # Keep-Alive Header
+    Header set Connection keep-alive
 
- <FilesMatch "\.(webp|avif)$">
- Header append Vary "Accept"
- </FilesMatch>
+    # Browser caching control for static files
+    <FilesMatch "\.(css|js|gif|png|jpg|jpeg|webp|avif|svg|ico|woff|woff2|ttf|otf|eot)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+        Header unset ETag
+    </FilesMatch>
+
+    <FilesMatch "\.(webp|avif)$">
+        Header append Vary "Accept"
+    </FilesMatch>
 </IfModule>
 
-# Gzip Compression Fallback (in case server has not turned it on globally)
+# Disable ETag generation for static files (removes redundant roundtrips)
+FileETag None
+
+# High Speed Gzip & Deflate Compression
 <IfModule mod_deflate.c>
- AddOutputFilterByType DEFLATE text/plain text/html text/xml text/css application/xml application/xhtml+xml application/rss+xml application/javascript application/x-javascript application/json image/svg+xml
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE image/svg+xml
+    AddOutputFilterByType DEFLATE font/ttf
+    AddOutputFilterByType DEFLATE font/otf
+    AddOutputFilterByType DEFLATE application/font-woff
+    AddOutputFilterByType DEFLATE application/font-woff2
 </IfModule>
 
-# LiteSpeed Cache (LSCache) Optimization
+# LiteSpeed Cache Configuration
 <IfModule LiteSpeed>
- LiteSpeedCache Off
- CacheLookup Off
- CacheDisable public /
- Header set X-LiteSpeed-Purge "*"
+    LiteSpeedCache Off
+    CacheLookup Off
+    CacheDisable public /
+    Header set X-LiteSpeed-Purge "*"
 </IfModule>

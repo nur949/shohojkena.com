@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Checkout — ShohojKena')
+@section('title', 'Checkout — ' . getSetting('site_name', 'ShohojKena'))
 
 @section('content')
 @php
@@ -272,127 +272,135 @@
   }
 
   function removeCheckoutItem(itemId) {
-  fetch('{{ url('/') }}/cart/remove/' + itemId, {
-  method: 'GET',
-  headers: {
-  'Accept': 'application/json',
-  'X-Requested-With': 'XMLHttpRequest',
-  'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-  }
-  })
-  .then(r => r.json())
-  .then(data => {
-  if (data.success) {
-  const itemEl = document.getElementById('checkout-cart-item-' + itemId);
-  if (itemEl) {
-  itemEl.remove();
+    if (typeof window.clearPageCache === 'function') window.clearPageCache();
+    fetch('{{ url('/') }}/cart/remove/' + itemId, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+      }
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        const itemEl = document.getElementById('checkout-cart-item-' + itemId);
+        if (itemEl) {
+          itemEl.remove();
+        }
+
+        // Update global JS variables
+        currentSubtotal = data.subtotal_raw !== undefined ? data.subtotal_raw : parseFloat(data.subtotal.replace(/[^0-9.]/g, ''));
+        currentDiscount = data.discount_raw !== undefined ? data.discount_raw : parseFloat(data.discount || 0);
+
+        // Update DOM elements
+        const subtotalEl = document.getElementById('checkout-subtotal');
+        if (subtotalEl) subtotalEl.textContent = data.subtotal;
+
+        const discountRow = document.getElementById('checkout-discount-row');
+        const discountEl = document.getElementById('checkout-discount');
+        if (currentDiscount > 0) {
+          if (discountEl) discountEl.textContent = '-' + data.discount_formatted;
+          if (discountRow) discountRow.classList.remove('hidden');
+        } else {
+          if (discountRow) discountRow.classList.add('hidden');
+        }
+
+        updateShippingCharge();
+
+        // Update header cart badge
+        if (typeof window.updateCartBadge === 'function') {
+          window.updateCartBadge(data.cart_count);
+        }
+        const cartBadge = document.querySelector('a[href*="cart"] span.absolute');
+        if (cartBadge) {
+          cartBadge.textContent = data.cart_count;
+          cartBadge.style.display = data.cart_count > 0 ? 'flex' : 'none';
+        }
+
+        // Check remaining items count
+        const remainingItems = document.querySelectorAll('[id^="checkout-cart-item-"]');
+        if (data.cart_count === 0 || remainingItems.length === 0) {
+          window.location.href = '{{ route('cart.index') }}';
+        } else {
+          if (typeof window.flash === 'function') {
+            window.flash('Item removed from order.', 'success');
+          }
+        }
+      }
+    })
+    .catch(err => {
+      console.error('Error removing checkout item:', err);
+      if (typeof window.flash === 'function') {
+        window.flash('Failed to remove item.', 'error');
+      }
+    });
   }
 
-  // Update global JS variables
-  currentSubtotal = parseFloat(data.subtotal.replace(/[^0-9.]/g, ''));
-  currentDiscount = parseFloat(data.discount);
-
-  // Update DOM elements
-  const subtotalEl = document.getElementById('checkout-subtotal');
-  if (subtotalEl) subtotalEl.textContent = data.subtotal;
-
-  const discountRow = document.getElementById('checkout-discount-row');
-  const discountEl = document.getElementById('checkout-discount');
-  if (data.discount > 0) {
-  if (discountEl) discountEl.textContent = '-' + data.discount_formatted;
-  if (discountRow) discountRow.classList.remove('hidden');
-  } else {
-  if (discountRow) discountRow.classList.add('hidden');
+  function sendCheckoutQtyUpdate(itemId, qty) {
+    if (typeof window.clearPageCache === 'function') window.clearPageCache();
+    const input = document.getElementById('qty-' + itemId);
+    fetch('{{ url('/') }}/cart/' + itemId, {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json', 
+        'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 
+        'X-HTTP-Method-Override': 'PUT',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({ quantity: qty })
+    })
+    .then(r => {
+      if (!r.ok) {
+        return r.json().then(err => { throw err; });
+      }
+      return r.json();
+    })
+    .then(data => {
+      if (data.success) {
+        input.value = qty;
+        
+        // Update item subtotal
+        const itemSubtotal = document.getElementById('item-subtotal-' + itemId);
+        if (itemSubtotal) {
+          itemSubtotal.textContent = data.item_subtotal;
+        }
+        
+        // Update global JS variables
+        currentSubtotal = data.subtotal_raw !== undefined ? data.subtotal_raw : parseFloat(data.subtotal.replace(/[^0-9.]/g, ''));
+        currentDiscount = data.discount_raw !== undefined ? data.discount_raw : parseFloat(data.discount || 0);
+        
+        // Update DOM text contents
+        const subtotalEl = document.getElementById('checkout-subtotal');
+        if (subtotalEl) subtotalEl.textContent = data.subtotal;
+        
+        const discountRow = document.getElementById('checkout-discount-row');
+        const discountEl = document.getElementById('checkout-discount');
+        if (currentDiscount > 0) {
+          if (discountEl) discountEl.textContent = '-' + data.discount_formatted;
+          if (discountRow) discountRow.classList.remove('hidden');
+        } else {
+          if (discountRow) discountRow.classList.add('hidden');
+        }
+        
+        // Update shipping and total based on shipping area selected
+        updateShippingCharge();
+        
+        // Update header/nav badges
+        if (typeof window.updateCartBadge === 'function') {
+          window.updateCartBadge(data.cart_count);
+        }
+        const cartBadge = document.querySelector('a[href*="cart"] span.absolute');
+        if (cartBadge) {
+          cartBadge.textContent = data.cart_count;
+          cartBadge.style.display = data.cart_count > 0 ? 'flex' : 'none';
+        }
+      }
+    })
+    .catch(err => {
+      window.flash(err.message || 'Error occurred updating cart', 'error');
+    });
   }
-
-  updateShippingCharge();
-
-  // Update header cart badge
-  const cartBadge = document.querySelector('a[href*="cart"] span.absolute');
-  if (cartBadge) {
-  cartBadge.textContent = data.cart_count;
-  cartBadge.style.display = data.cart_count > 0 ? 'flex' : 'none';
-  }
-
-  // Check remaining items count
-  const remainingItems = document.querySelectorAll('[id^="checkout-cart-item-"]');
-  if (data.cart_count === 0 || remainingItems.length === 0) {
-  window.location.href = '{{ route('cart.index') }}';
-  } else {
-  if (typeof window.flash === 'function') {
-  window.flash('Item removed from order.', 'success');
-  }
-  }
-  }
-  })
-  .catch(err => {
-  console.error('Error removing checkout item:', err);
-  if (typeof window.flash === 'function') {
-  window.flash('Failed to remove item.', 'error');
-  }
-  });
- }
-
- function sendCheckoutQtyUpdate(itemId, qty) {
- const input = document.getElementById('qty-' + itemId);
- fetch('{{ url('/') }}/cart/' + itemId, {
- method: 'POST',
- headers: { 
- 'Content-Type': 'application/json', 
- 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 
- 'X-HTTP-Method-Override': 'PUT',
- 'Accept': 'application/json'
- },
- body: JSON.stringify({ quantity: qty })
- })
- .then(r => {
- if (!r.ok) {
- return r.json().then(err => { throw err; });
- }
- return r.json();
- })
- .then(data => {
- if (data.success) {
- input.value = qty;
- 
- // Update item subtotal
- const itemSubtotal = document.getElementById('item-subtotal-' + itemId);
- if (itemSubtotal) {
- itemSubtotal.textContent = data.item_subtotal;
- }
- 
- // Update global JS variables
- currentSubtotal = parseFloat(data.subtotal.replace(/[^0-9.]/g, ''));
- currentDiscount = parseFloat(data.discount);
- 
- // Update DOM text contents
- const subtotalEl = document.getElementById('checkout-subtotal');
- if (subtotalEl) subtotalEl.textContent = data.subtotal;
- 
- const discountRow = document.getElementById('checkout-discount-row');
- const discountEl = document.getElementById('checkout-discount');
- if (data.discount > 0) {
- if (discountEl) discountEl.textContent = '-' + data.discount_formatted;
- if (discountRow) discountRow.classList.remove('hidden');
- } else {
- if (discountRow) discountRow.classList.add('hidden');
- }
- 
- // Update shipping and total based on shipping area selected
- updateShippingCharge();
- 
- // Update header/nav badges
- const cartBadge = document.querySelector('a[href*="cart"] span.absolute');
- if (cartBadge) {
- cartBadge.textContent = data.cart_count;
- cartBadge.style.display = data.cart_count > 0 ? 'flex' : 'none';
- }
- }
- })
- .catch(err => {
- window.flash(err.message || 'Error occurred updating cart', 'error');
- });
- }
 </script>
 
 <script>
@@ -712,9 +720,15 @@
 @push('scripts')
 @if(getSetting('facebook_pixel_id'))
 <script>
- if (typeof fbq !== 'undefined') {
- fbq('track', 'InitiateCheckout');
- }
+  if (typeof fbq !== 'undefined') {
+    fbq('track', 'InitiateCheckout', {
+      value: {{ (float) $subtotal }},
+      currency: 'BDT',
+      content_ids: @json($cartItems->pluck('product_id')->map(fn($id) => (string)$id)),
+      content_type: 'product',
+      num_items: {{ $cartItems->sum('quantity') }}
+    });
+  }
 </script>
 @endif
 @endpush

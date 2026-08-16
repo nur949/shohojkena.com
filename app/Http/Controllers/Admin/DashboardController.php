@@ -34,9 +34,12 @@ class DashboardController extends Controller
  ];
  }
 
+ $ramPeak = round(memory_get_peak_usage(true) / 1024 / 1024, 1) . ' MB';
+ $opcacheActive = function_exists('opcache_get_status') && @opcache_get_status() !== false;
+
  return view('admin.dashboard', compact(
  'totalSales', 'totalOrders', 'totalProducts', 'totalCustomers',
- 'lowStock', 'recentOrders', 'salesData'
+ 'lowStock', 'recentOrders', 'salesData', 'ramPeak', 'opcacheActive'
  ));
  }
 }

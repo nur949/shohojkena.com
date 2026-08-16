@@ -3,6 +3,8 @@
 @section('title', getSetting('site_name', 'ShohojKena') . ' — Premium Cosmetics & Skincare')
 @section('meta_description', 'Buy original cosmetics, skincare, haircare & beauty products at best prices in Bangladesh from ' . getSetting('site_name', 'ShohojKena') . '. 100% genuine brands & fast delivery.')
 
+@section('content')
+
 @if(isset($heroBanners) && $heroBanners->count() > 0)
  @php
   $firstBanner = $heroBanners->first();
@@ -12,8 +14,6 @@
   <link rel="preload" as="image" href="{{ $heroImgUrl }}" fetchpriority="high">
  @endpush
 @endif
-
-@section('content')
 
 <!-- Visually hidden H1 for SEO ranking -->
 <h1 class="sr-only">{{ getSetting('site_name', 'ShohojKena') }} — {{ getSetting('site_tagline', 'Trusted Store for Premium Cosmetics & Beauty Products in Bangladesh') }}</h1>
@@ -72,8 +72,8 @@
   @if($promoBanners && $promoBanners->count() > 0)
     @php $promo = $promoBanners->first(); @endphp
     <a href="{{ $promo->link ? url($promo->link) : '#' }}" class="block rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-200 group">
-      <div class="relative min-h-[160px] sm:min-h-[220px] md:min-h-[280px] w-full bg-stone-100 overflow-hidden">
-        <img src="{{ $promo->image_url }}" alt="{{ $promo->title ?? 'Promo Banner' }}" loading="lazy" class="w-full h-full object-cover">
+      <div class="relative w-full bg-stone-100 overflow-hidden">
+        <img src="{{ $promo->image_url }}" alt="{{ $promo->title ?? 'Promo Banner' }}" loading="lazy" class="w-full h-auto block">
       </div>
     </a>
   @endif
@@ -850,41 +850,24 @@
     </div>
 </section>
 
-<!-- Exact Ohsogo Cloned #BEAUTYBFF SPEAKS Testimonial Section (20+ Authentic Reviews with Interactive Slider) -->
-<section class="beautybff-testimonial-section py-12 md:py-16 bg-stone-50/50 border-t border-b border-stone-200/60 overflow-hidden"
-         x-data="{
-             scrollIndex: 0,
-             slide(dir) {
-                 const container = this.$refs.reviewTrack;
-                 if (!container) return;
-                 const cardWidth = 385; // card 340px + gap 45px
-                 container.scrollBy({ left: dir === 'left' ? -cardWidth : cardWidth, behavior: 'smooth' });
-             },
-             scrollToIndex(idx) {
-                 const container = this.$refs.reviewTrack;
-                 if (!container) return;
-                 const cardWidth = 385;
-                 container.scrollTo({ left: idx * cardWidth * 3, behavior: 'smooth' });
-                 this.scrollIndex = idx;
-             }
-         }"
+<!-- #BEAUTY SPEAKS Testimonial Section (20+ Authentic Reviews with Interactive Slider & Alpine.js AJAX) -->
+<section class="beautybff-testimonial-section py-8 sm:py-12 md:py-16 bg-stone-50/50 border-b border-stone-200/60 w-full overflow-hidden block"
+         x-data="homeReviewsSlider()"
+         x-init="initComponent()"
 >
     <style>
-        custom-testimonials {
-            display: block;
-        }
-        .custom-feels-good-layout {
-            padding-bottom: 20px;
-        }
         .custom-review-container {
-            display: flex;
-            gap: 45px; 
-            overflow-x: auto;
-            padding: 50px 25px 25px 35px; 
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            gap: 18px; 
+            overflow-x: auto !important;
+            padding: 48px 16px 20px 16px !important; 
             scrollbar-width: none;
             -ms-overflow-style: none;
             scroll-snap-type: x mandatory;
             scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            width: 100%;
         }
         .custom-review-container::-webkit-scrollbar {
             display: none;
@@ -892,87 +875,140 @@
         .custom-review-card {
             position: relative; 
             background: #ffffff;
-            border-radius: 28px; 
-            padding: 40px 30px 30px 30px; 
-            min-width: 330px; 
-            max-width: 330px;
-            flex: 0 0 auto;
+            border-radius: 20px; 
+            padding: 32px 20px 20px 20px; 
+            min-width: 275px;
+            width: 275px;
+            max-width: 82vw;
+            flex: 0 0 auto !important;
             border: 1px solid #eaeaea;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
             display: flex;
             flex-direction: column;
             scroll-snap-align: start;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
+        @media (min-width: 640px) {
+            .custom-review-container {
+                gap: 35px;
+                padding: 55px 25px 25px 35px !important;
+            }
+            .custom-review-card {
+                border-radius: 28px;
+                padding: 40px 30px 30px 30px;
+                min-width: 330px;
+                width: 330px;
+                max-width: 330px;
+            }
+        }
         .custom-review-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
         }
         .custom-review-header {
             display: flex;
             align-items: center;
-            margin-bottom: 25px;
+            margin-bottom: 18px;
+            position: relative;
         }
         .custom-avatar {
             position: absolute;
-            top: -35px; 
-            left: -25px; 
-            width: 110px; 
-            height: 110px;
+            top: -26px; 
+            left: 0px; 
+            width: 70px; 
+            height: 70px;
             border-radius: 50%;
             object-fit: cover;
-            border: 5px solid #ffffff;
+            border: 4px solid #ffffff;
             box-shadow: 0 6px 16px rgba(0,0,0,0.12);
             z-index: 2;
             background-color: #ffffff;
         }
+        @media (min-width: 640px) {
+            .custom-avatar {
+                top: -35px;
+                left: -10px;
+                width: 100px;
+                height: 100px;
+                border-width: 5px;
+            }
+        }
         .custom-review-person-name {
-            margin-left: 90px; 
+            margin-left: 78px; 
             display: flex;
             align-items: center;
             justify-content: space-between;
             width: 100%;
         }
+        @media (min-width: 640px) {
+            .custom-review-person-name {
+                margin-left: 100px;
+            }
+        }
         .author-name-text span {
-            display: block;
-            font-size: 16px; 
+            display: inline-block;
+            font-size: 14px; 
             font-weight: 700;
             text-transform: uppercase;
             color: #111111;
             line-height: 1.2;
         }
+        @media (min-width: 640px) {
+            .author-name-text span {
+                font-size: 16px;
+            }
+        }
         .custom-review-rating {
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
         .custom-review-text {
-            font-size: 14px; 
-            line-height: 1.6;
+            font-size: 13px; 
+            line-height: 1.5;
             color: #444444;
             flex-grow: 1; 
+        }
+        @media (min-width: 640px) {
+            .custom-review-text {
+                font-size: 14px;
+                line-height: 1.6;
+            }
         }
         .custom-review-product {
             display: flex;
             align-items: center;
-            gap: 15px;
-            margin-top: 20px;
+            gap: 12px;
+            margin-top: 16px;
             border-top: 1px solid #f0f0f0; 
-            padding-top: 15px;
+            padding-top: 12px;
         }
         .custom-product-img {
-            width: 58px; 
-            height: 58px;
+            width: 48px; 
+            height: 48px;
             border-radius: 8px;
             object-fit: cover;
+            flex-shrink: 0;
+        }
+        @media (min-width: 640px) {
+            .custom-product-img {
+                width: 58px;
+                height: 58px;
+            }
         }
         .custom-review-product-info p {
-            margin-bottom: 4px;
-            font-size: 11px;
+            margin-bottom: 2px;
+            font-size: 10px;
             font-weight: 700;
             color: #6c757d;
         }
+        @media (min-width: 640px) {
+            .custom-review-product-info p {
+                font-size: 11px;
+                margin-bottom: 4px;
+            }
+        }
         .shop-now-btn {
             color: #eb3986; 
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 800;
             text-decoration: none;
             text-transform: uppercase;
@@ -980,101 +1016,161 @@
             display: inline-block;
             transition: color 0.2s ease;
         }
+        @media (min-width: 640px) {
+            .shop-now-btn {
+                font-size: 12px;
+            }
+        }
         .shop-now-btn:hover {
             color: #d62b75;
-        }
-        .custom-testimonial-dots {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 20px;
-            padding-bottom: 10px;
-        }
-        .custom-dot {
-            width: 10px;
-            height: 10px;
-            background-color: #d8d8d8;
-            border-radius: 50%;
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-        .custom-dot.active {
-            background-color: #eb3986; 
-            width: 26px;
-            border-radius: 10px;
         }
     </style>
 
     <div class="container-app relative">
-        <!-- Section Title with Navigation Buttons -->
-        <div class="flex items-center justify-between mb-4 px-2">
+        <!-- Section Title with Navigation & Rating Filters -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 px-2">
             <div>
-                <span class="text-rose-600 font-extrabold text-xs uppercase tracking-widest block mb-1">Authentic Experiences</span>
-                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-display text-stone-900 tracking-wider uppercase">
-                    #BEAUTYBFF SPEAKS
+                <h2 class="text-xl sm:text-3xl md:text-4xl font-extrabold font-display text-stone-900 tracking-wider uppercase">
+                    #BEAUTY SPEAKS
                 </h2>
             </div>
 
-            <!-- Left / Right Slider Control Buttons -->
-            <div class="flex items-center gap-2 shrink-0">
-                <button @click="slide('left')" 
-                        aria-label="Previous Reviews"
-                        class="w-10 h-10 rounded-full bg-white border border-stone-200 text-stone-900 shadow-xs hover:bg-stone-900 hover:text-white transition-all flex items-center justify-center cursor-pointer active:scale-90">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
-                </button>
-                <button @click="slide('right')" 
-                        aria-label="Next Reviews"
-                        class="w-10 h-10 rounded-full bg-white border border-stone-200 text-stone-900 shadow-xs hover:bg-stone-900 hover:text-white transition-all flex items-center justify-center cursor-pointer active:scale-90">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
-                </button>
+            <!-- Controls: Filter Badges & Navigation Buttons -->
+            <div class="flex items-center gap-3 justify-between sm:justify-end shrink-0">
+                <div class="flex items-center gap-1.5 bg-stone-200/60 p-1 rounded-xl">
+                    <button @click="activeFilter = 'all'" 
+                            :class="activeFilter === 'all' ? 'bg-white text-stone-900 shadow-xs font-bold' : 'text-stone-600 hover:text-stone-900 font-semibold'"
+                            class="px-2.5 py-1 text-xs rounded-lg transition-all">
+                        All (<span x-text="reviews.length"></span>)
+                    </button>
+                    <button @click="activeFilter = '5'" 
+                            :class="activeFilter === '5' ? 'bg-white text-rose-600 shadow-xs font-bold' : 'text-stone-600 hover:text-stone-900 font-semibold'"
+                            class="px-2.5 py-1 text-xs rounded-lg transition-all flex items-center gap-1">
+                        5★ Only
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button @click="slide('left')" 
+                            aria-label="Previous Reviews"
+                            class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white border border-stone-200 text-stone-900 shadow-xs hover:bg-stone-900 hover:text-white transition-all flex items-center justify-center cursor-pointer active:scale-90">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                    </button>
+                    <button @click="slide('right')" 
+                            aria-label="Next Reviews"
+                            class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white border border-stone-200 text-stone-900 shadow-xs hover:bg-stone-900 hover:text-white transition-all flex items-center justify-center cursor-pointer active:scale-90">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                    </button>
+                </div>
             </div>
         </div>
         
-        <custom-testimonials class="testimonials custom-feels-good-layout">
+        <div class="testimonials custom-feels-good-layout w-full block">
+            <!-- Dynamic Alpine.js Reviews List -->
             <div x-ref="reviewTrack" class="custom-review-container">
-                @foreach($customerReviews as $review)
-                <div class="custom-review-card">
-                    <div class="custom-review-header">
-                        <img src="{{ $review['avatar'] }}" alt="{{ $review['full_name'] }}" class="custom-avatar" onerror="this.onerror=null; this.src='{{ asset('assets/images/testimonial/customer-1.webp') }}';" />
-                        <div class="custom-review-person-name">
-                            <div class="author-name-text">
-                                <span>{{ $review['first_name'] }}</span>
-                                <span>{{ $review['last_name'] }}</span>
+                <template x-for="review in filteredReviews" :key="review.id">
+                    <div class="custom-review-card">
+                        <div class="custom-review-header">
+                            <img :src="review.avatar" :alt="review.full_name" class="custom-avatar" onerror="this.onerror=null; this.src='{{ asset('assets/images/testimonial/customer-1.webp') }}'" />
+                            <div class="custom-review-person-name">
+                                <div class="author-name-text">
+                                    <span x-text="review.full_name"></span>
+                                </div>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="17" viewBox="0 0 18 17" fill="none" class="shrink-0" title="Verified Customer">
+                                    <path d="M6.50511 16.6685L5.0139 14.204L2.17794 13.6052L2.45564 10.7362L0.542969 8.58774L2.45564 6.43929L2.17794 3.57031L5.01479 2.97148L6.506 0.506104L9.16338 1.60747L11.8216 0.506104L13.3129 2.97148L16.1488 3.57031L15.8711 6.43929L17.7838 8.58774L15.8711 10.7362L16.1488 13.6052L13.312 14.204L11.8208 16.6694L9.16338 15.568L6.50511 16.6685ZM8.22579 11.0899L12.653 6.74921L12.0208 6.11886L8.22579 9.83968L6.30598 7.96789L5.67378 8.58774L8.22579 11.0899Z" fill="#3898EF"></path>
+                                </svg>
                             </div>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="19" viewBox="0 0 18 17" fill="none">
-                                <path d="M6.50511 16.6685L5.0139 14.204L2.17794 13.6052L2.45564 10.7362L0.542969 8.58774L2.45564 6.43929L2.17794 3.57031L5.01479 2.97148L6.506 0.506104L9.16338 1.60747L11.8216 0.506104L13.3129 2.97148L16.1488 3.57031L15.8711 6.43929L17.7838 8.58774L15.8711 10.7362L16.1488 13.6052L13.312 14.204L11.8208 16.6694L9.16338 15.568L6.50511 16.6685ZM8.22579 11.0899L12.653 6.74921L12.0208 6.11886L8.22579 9.83968L6.30598 7.96789L5.67378 8.58774L8.22579 11.0899Z" fill="#3898EF"></path>
-                            </svg>
+                        </div>
+
+                        <div class="custom-review-rating">
+                            <span class="text-amber-400 text-lg">
+                                <template x-for="star in 5" :key="star">
+                                    <span x-text="star <= Number(review.rating || 5) ? '★' : '☆'"></span>
+                                </template>
+                            </span>
+                        </div>
+
+                        <div class="custom-review-text">
+                            <p x-text="'“' + review.text + '”'"></p>
+                        </div>
+
+                        <div class="custom-review-product">
+                            <img :src="review.product_image" :alt="review.product_name" class="custom-product-img" onerror="this.onerror=null; this.src='{{ asset('assets/images/product-banner/or1.jpg') }}'" />
+                            <div class="custom-review-product-info min-w-0">
+                                <p class="truncate" x-text="(review.first_name || review.full_name || 'Customer') + ' Recommends This Product'"></p>
+                                <a :href="review.product_url" class="shop-now-btn">SHOP NOW &gt;&gt;</a>
+                            </div>
                         </div>
                     </div>
-
-                    <div class="custom-review-rating">
-                        <span style="color: #ffc107; font-size: 1.25rem;">
-                            @for($i = 1; $i <= 5; $i++)
-                                {{ $i <= $review['rating'] ? '★' : '☆' }}
-                            @endfor
-                        </span>
-                    </div>
-
-                    <div class="custom-review-text">
-                        <p>“{{ $review['text'] }}”</p>
-                    </div>
-
-                    <div class="custom-review-product">
-                        <img src="{{ $review['product_image'] }}" alt="{{ $review['product_name'] }}" class="custom-product-img" onerror="this.onerror=null; this.src='{{ asset('assets/images/product-banner/or1.jpg') }}';" />
-                        <div class="custom-review-product-info min-w-0">
-                            <p class="truncate">{{ $review['first_name'] }} Recommends This Product</p>
-                            <a href="{{ $review['product_url'] }}" class="shop-now-btn">SHOP NOW &gt;&gt;</a>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
+                </template>
             </div>
-        </custom-testimonials>
+        </div>
     </div>
 </section>
 
 @push('scripts')
 <script>
+ window.homeReviewsSlider = function() {
+     return {
+         reviews: @json($customerReviews ?? []),
+         loading: false,
+         activeFilter: 'all',
+
+         get filteredReviews() {
+             let list = Array.isArray(this.reviews) ? this.reviews : [];
+             if (this.activeFilter === '5') {
+                 list = list.filter(r => Number(r.rating) === 5);
+             }
+             const seenIds = new Set();
+             const seenTexts = new Set();
+             return list.filter(r => {
+                 if (!r || !r.id || seenIds.has(r.id)) return false;
+                 const textKey = (r.text || '').trim().toLowerCase();
+                 if (textKey && seenTexts.has(textKey)) return false;
+                 seenIds.add(r.id);
+                 if (textKey) seenTexts.add(textKey);
+                 return true;
+             });
+         },
+
+         initComponent() {
+             if (!this.reviews || this.reviews.length === 0) {
+                 this.loading = true;
+                 this.fetchReviews();
+             }
+         },
+
+         fetchReviews() {
+             this.loading = true;
+             fetch('{{ route("home.reviews.api") }}', {
+                 headers: {
+                     'Accept': 'application/json',
+                     'X-Requested-With': 'XMLHttpRequest'
+                 }
+             })
+             .then(r => r.json())
+             .then(data => {
+                 if (data && data.success && Array.isArray(data.reviews)) {
+                     this.reviews = data.reviews;
+                 }
+             })
+             .catch(e => console.error('Error fetching home reviews:', e))
+             .finally(() => {
+                 this.loading = false;
+             });
+         },
+
+         slide(dir) {
+             const container = this.$refs.reviewTrack;
+             if (!container) return;
+             const firstCard = container.querySelector('.custom-review-card');
+             const gap = window.innerWidth < 640 ? 18 : 35;
+             const cardWidth = firstCard ? (firstCard.offsetWidth + gap) : (window.innerWidth < 640 ? 293 : 365);
+             container.scrollBy({ left: dir === 'left' ? -cardWidth : cardWidth, behavior: 'smooth' });
+         }
+     };
+ };
+
  window.addComboToCart = function(productIds, btnElement = null) {
      if (!Array.isArray(productIds) || productIds.length === 0) return;
      

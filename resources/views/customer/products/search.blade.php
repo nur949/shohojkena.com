@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Search: ' . ($keyword ?? '') . ' — ShohojKena')
+@section('title', 'Search: ' . ($keyword ?? '') . ' — ' . getSetting('site_name', 'ShohojKena'))
 
 @section('content')
 <div class="bg-white border-b border-stone-100">

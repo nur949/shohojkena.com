@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Order Successful — ShohojKena')
+@section('title', 'Order Successful — ' . getSetting('site_name', 'ShohojKena'))
 
 @section('content')
 <div class="container-app py-16">
@@ -118,14 +118,17 @@
 
 @if(getSetting('facebook_pixel_id'))
 <script>
- if (typeof fbq !== 'undefined') {
- fbq('track', 'Purchase', {
- value: {{ $order->total }},
- currency: 'BDT',
- content_type: 'product',
- content_ids: [@foreach($order->orderItems as $item)'{{ $item->product_id }}',@endforeach]
- });
- }
+  if (typeof fbq !== 'undefined') {
+    fbq('track', 'Purchase', {
+      value: {{ (float) $order->total }},
+      currency: 'BDT',
+      content_type: 'product',
+      content_ids: @json($order->orderItems->pluck('product_id')->map(fn($id) => (string)$id)),
+      num_items: {{ $order->orderItems->sum('quantity') }},
+      order_id: '{{ $order->order_no }}'
+    });
+  }
 </script>
 @endif
+@endpush
 @endsection

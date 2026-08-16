@@ -69,7 +69,7 @@
 
  <!-- Wishlist Button -->
  <button onclick="event.preventDefault(); event.stopPropagation(); toggleWishlist({{ $product->id }}, this)"
- class="absolute top-2 right-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 backdrop-blur-md shadow-sm flex items-center justify-center hover:bg-rose-50 hover:text-rose-600 active:scale-90 transition-all z-10 {{ auth()->check() && \App\Models\Wishlist::where('user_id', auth()->id())->where('product_id', $product->id)->exists() ? 'text-rose-500' : 'text-stone-400' }}"
+ class="absolute top-2 right-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/90 backdrop-blur-md shadow-sm flex items-center justify-center hover:bg-rose-50 hover:text-rose-600 active:scale-90 transition-all z-10 {{ isProductInWishlist($product->id) ? 'text-rose-500' : 'text-stone-400' }}"
  title="Add to Wishlist" aria-label="Add {{ $product->name }} to Wishlist">
  <svg width="14" height="14" class="sm:w-[15px] sm:h-[15px]" fill="currentColor"><use href="#svg-heart"/></svg>
  </button>

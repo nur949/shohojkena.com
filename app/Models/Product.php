@@ -32,21 +32,29 @@ class Product extends Model
  ];
  }
 
- protected static function booted()
- {
- static::saved(function () {
- \Illuminate\Support\Facades\Cache::forget('sitemap_xml');
- \Illuminate\Support\Facades\Cache::forget('sitemap_xml_v2');
- \Illuminate\Support\Facades\Cache::forget('sitemap_xml_v3');
- \Illuminate\Support\Facades\Cache::forget('home_listings_cache_v1');
- });
- static::deleted(function () {
- \Illuminate\Support\Facades\Cache::forget('sitemap_xml');
- \Illuminate\Support\Facades\Cache::forget('sitemap_xml_v2');
- \Illuminate\Support\Facades\Cache::forget('sitemap_xml_v3');
- \Illuminate\Support\Facades\Cache::forget('home_listings_cache_v1');
- });
- }
+    protected static function booted()
+    {
+        static::saved(function ($product) {
+            \Illuminate\Support\Facades\Cache::forget('sitemap_xml');
+            \Illuminate\Support\Facades\Cache::forget('sitemap_xml_v2');
+            \Illuminate\Support\Facades\Cache::forget('sitemap_xml_v3');
+            \Illuminate\Support\Facades\Cache::forget('sitemap_xml_v4');
+            \Illuminate\Support\Facades\Cache::forget('home_listings_cache_v1');
+
+            if ($product->status && $product->slug) {
+                try {
+                    app(\App\Services\SearchIndexingService::class)->submitSingleUrl(route('product.show', $product->slug));
+                } catch (\Throwable $e) {}
+            }
+        });
+        static::deleted(function () {
+            \Illuminate\Support\Facades\Cache::forget('sitemap_xml');
+            \Illuminate\Support\Facades\Cache::forget('sitemap_xml_v2');
+            \Illuminate\Support\Facades\Cache::forget('sitemap_xml_v3');
+            \Illuminate\Support\Facades\Cache::forget('sitemap_xml_v4');
+            \Illuminate\Support\Facades\Cache::forget('home_listings_cache_v1');
+        });
+    }
 
  public function brand()
  {
@@ -100,13 +108,17 @@ class Product extends Model
 
     public function getRawImagePath(): ?string
     {
-        $path = $this->primaryImage?->image_path;
-        if (!$path && $this->relationLoaded('images')) {
-            $path = $this->images->first()?->image_path;
-        } elseif (!$path) {
-            $path = $this->images()->first()?->image_path;
+        if ($this->relationLoaded('primaryImage') && $this->primaryImage) {
+            return $this->primaryImage->image_path;
         }
-        return $path;
+        if ($this->relationLoaded('images') && $this->images->isNotEmpty()) {
+            $primary = $this->images->firstWhere('is_primary', true) ?? $this->images->first();
+            if ($primary) return $primary->image_path;
+        }
+        if ($this->primaryImage) {
+            return $this->primaryImage->image_path;
+        }
+        return $this->images()->first()?->image_path;
     }
 
     public function getPrimaryImageUrlAttribute()
@@ -142,10 +154,13 @@ class Product extends Model
  return 0;
  }
 
- public function getAverageRatingAttribute()
- {
- return $this->reviews()->avg('rating') ?? 0;
- }
+    public function getAverageRatingAttribute()
+    {
+        if ($this->relationLoaded('reviews')) {
+            return $this->reviews->avg('rating') ?? 0;
+        }
+        return $this->reviews()->avg('rating') ?? 0;
+    }
 
  public function scopeActive($query)
  {

@@ -26,6 +26,15 @@ class AppServiceProvider extends ServiceProvider
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
 
+        // High-Performance SQLite Tuning
+        if (config('database.default') === 'sqlite') {
+            try {
+                \Illuminate\Support\Facades\DB::statement('PRAGMA cache_size = -64000;');
+                \Illuminate\Support\Facades\DB::statement('PRAGMA temp_store = MEMORY;');
+                \Illuminate\Support\Facades\DB::statement('PRAGMA mmap_size = 268435456;');
+            } catch (\Throwable $e) {}
+        }
+
  // 1. Global Web Rate Limiter (prevents scrapers and page flooding)
  RateLimiter::for('global', function (Request $request) {
  return Limit::perMinute(180)->by($request->user()?->id ?: $request->ip());

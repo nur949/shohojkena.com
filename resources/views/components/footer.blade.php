@@ -3,7 +3,7 @@
   <div class="border-b border-stone-800/80 bg-stone-900/50">
     <div class="container-app py-8 sm:py-10">
       <div class="max-w-2xl mx-auto text-center px-2">
-        <span class="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-widest text-rose-500 bg-rose-950/60 px-3 py-1 rounded-full mb-3 border border-rose-800/40">Stay Connected</span>
+        <span class="text-rose-500 font-extrabold text-xs uppercase tracking-widest block mb-1">Stay Connected</span>
         <h3 class="text-xl sm:text-2xl font-bold font-display text-white mb-2 leading-snug">Join the {{ getSetting('site_name', 'ShohojKena') }} Family</h3>
         <p class="text-xs sm:text-sm text-stone-400 mb-5 leading-relaxed max-w-lg mx-auto">Subscribe to receive special offers, new collection alerts, and exclusive discounts.</p>
         <form action="{{ route('newsletter.subscribe') }}" method="POST" class="flex flex-col sm:flex-row gap-2.5 max-w-md mx-auto">
@@ -69,6 +69,7 @@
           <li><a href="{{ auth()->check() ? route('account.dashboard') : route('login') }}" class="hover:text-rose-400 transition-colors font-medium text-stone-300">Account</a></li>
           <li><a href="{{ route('page.about') }}" class="hover:text-rose-400 transition-colors">About Us</a></li>
           <li><a href="{{ route('page.contact') }}" class="hover:text-rose-400 transition-colors">Contact</a></li>
+          <li><a href="{{ route('page.return-refund-policy') }}" class="hover:text-rose-400 transition-colors">Return & Refund</a></li>
           <li><a href="{{ route('page.privacy') }}" class="hover:text-rose-400 transition-colors">Privacy Policy</a></li>
           <li><a href="{{ route('page.terms') }}" class="hover:text-rose-400 transition-colors">Terms</a></li>
           @php $footerLandingPages = \App\Models\LandingPage::where('status', true)->get(); @endphp
@@ -109,7 +110,7 @@
   <!-- Bottom Copyright Bar -->
   <div class="border-t border-stone-800/80 bg-stone-950">
     <div class="container-app py-4 text-center text-xs text-stone-500 flex flex-col sm:flex-row items-center justify-between gap-2">
-      <p>© {{ date('Y') }} {{ getSetting('site_name', 'ShohojKena') }}. All rights reserved.</p>
+      <p>{!! getSetting('footer_text', '© ' . date('Y') . ' ' . getSetting('site_name', 'ShohojKena') . '. All rights reserved.') !!}</p>
       <p class="text-[11px] text-stone-600">100% Authentic Products • Cash on Delivery across BD</p>
     </div>
   </div>

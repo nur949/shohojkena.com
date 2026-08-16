@@ -48,4 +48,21 @@ class PageController extends Controller
     {
         return view('customer.pages.terms');
     }
+
+    public function returnRefundPolicy()
+    {
+        return view('customer.pages.return-refund-policy');
+    }
+
+    public function htmlSitemap()
+    {
+        $categories = \App\Models\Category::where('status', true)->with(['products' => function($q) {
+            $q->where('status', true)->with('primaryImage');
+        }])->get();
+        
+        $brands = \App\Models\Brand::where('status', true)->withCount(['products' => fn($q) => $q->where('status', true)])->get();
+        $allProducts = \App\Models\Product::active()->with(['primaryImage', 'category', 'brand'])->orderBy('name')->get();
+
+        return view('customer.pages.sitemap', compact('categories', 'brands', 'allProducts'));
+    }
 }

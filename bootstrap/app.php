@@ -16,7 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
  'permission' => \App\Http\Middleware\CheckPermission::class,
  ]);
 
- $middleware->validateCsrfTokens(except: ['ai-chat', 'logout']);
+ $middleware->validateCsrfTokens(except: [
+ 'ai-chat',
+ 'logout',
+ 'admin/optimization/*',
+ 'admin/optimization',
+ ]);
 
  // Apply security headers (prepended so it overrides headers after StartSession) and global rate limiter
  $middleware->prependToGroup('web', \App\Http\Middleware\SecurityHeaders::class);

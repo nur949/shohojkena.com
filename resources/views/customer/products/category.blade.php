@@ -1,52 +1,64 @@
 @extends('layouts.app')
 
-@section('title', $category->name . ' — ' . getSetting('site_name', 'ShohojKena'))
-@section('meta_description', $category->description ?? 'In Bangladesh ' . $category->name . ' Best Product Collection Online Shopping ' . getSetting('site_name', 'ShohojKena') . ' from ')
+@php
+    $siteName = getSetting('site_name', 'ShohojKena');
+    $seoTitle = $category->name . ' Price in Bangladesh — Buy 100% Original | ' . $siteName;
+    $seoDescription = 'Buy 100% original ' . $category->name . ' products online in Bangladesh at best prices from ' . $siteName . '. Wide range of authentic items with cash on delivery & fast shipping across BD.';
+    $categoryUrl = route('category.show', $category->slug);
+
+    $breadcrumbSchema = [
+        "@context" => "https://schema.org",
+        "@type" => "BreadcrumbList",
+        "itemListElement" => [
+            [
+                "@type" => "ListItem",
+                "position" => 1,
+                "name" => "Home",
+                "item" => url('/'),
+            ],
+            [
+                "@type" => "ListItem",
+                "position" => 2,
+                "name" => $category->name,
+                "item" => $categoryUrl,
+            ],
+        ],
+    ];
+
+    $itemList = [];
+    foreach ($products as $idx => $prod) {
+        $itemList[] = [
+            "@type" => "ListItem",
+            "position" => $idx + 1,
+            "url" => route('product.show', $prod->slug),
+            "name" => $prod->name,
+            "image" => $prod->primary_image_url ?? '',
+        ];
+    }
+
+    $collectionSchema = [
+        "@context" => "https://schema.org",
+        "@type" => "CollectionPage",
+        "name" => $category->name . " in Bangladesh",
+        "url" => $categoryUrl,
+        "description" => $seoDescription,
+        "mainEntity" => [
+            "@type" => "ItemList",
+            "itemListElement" => $itemList,
+        ],
+    ];
+@endphp
+
+@section('title', $seoTitle)
+@section('meta_description', $seoDescription)
 @section('meta_image', $category->image ? asset($category->image) : null)
 
-@push('scripts')
+@push('head')
 <script type="application/ld+json">
-{
- "@@context": "https://schema.org",
- "@type": "BreadcrumbList",
- "itemListElement": [
- {
- "@type": "ListItem",
- "position": 1,
- "name": "Home",
- "item": "{{ route('home') }}"
- },
- {
- "@type": "ListItem",
- "position": 2,
- "name": "{{ $category->name }}",
- "item": "{{ route('category.show', $category->slug) }}"
- }
- ]
-}
+{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
 </script>
 <script type="application/ld+json">
-{
- "@@context": "https://schema.org",
- "@type": "CollectionPage",
- "name": "{{ addslashes($category->name) }}",
- "url": "{{ route('category.show', $category->slug) }}",
- "description": "{{ addslashes($category->description ?? 'ShohojKena - buy ' . $category->name . ' Best Products in Category.') }}",
- "mainEntity": {
- "@type": "ItemList",
- "itemListElement": [
- @foreach($products as $idx => $prod)
- {
- "@type": "ListItem",
- "position": {{ $idx + 1 }},
- "url": "{{ route('product.show', $prod->slug) }}",
- "name": "{{ addslashes($prod->name) }}",
- "image": "{{ $prod->primary_image_url }}"
- }@if(!$loop->last),@endif
- @endforeach
- ]
- }
-}
+{!! json_encode($collectionSchema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
 </script>
 @endpush
 

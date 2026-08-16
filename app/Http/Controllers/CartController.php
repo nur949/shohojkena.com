@@ -184,143 +184,163 @@ class CartController extends Controller
         ]);
     }
 
- public function update(Request $request, $id)
- {
- $request->validate(['quantity' => 'required|integer|min:1']);
+    public function update(Request $request, $id)
+    {
+        $request->validate(['quantity' => 'required|integer|min:1']);
 
- if (auth()->check()) {
- $cart = Cart::where('user_id', auth()->id())->findOrFail($id);
- if ($request->quantity > $cart->product->stock_quantity) {
- return response()->json(['success' => false, 'message' => 'Exceeds available stock.'], 400);
- }
- $cart->update(['quantity' => $request->quantity]);
- $updatedItemPrice = $cart->product->display_price;
- $updatedQuantity = $request->quantity;
- } else {
- $product = Product::findOrFail($id);
- if ($request->quantity > $product->stock_quantity) {
- return response()->json(['success' => false, 'message' => 'Exceeds available stock.'], 400);
- }
- $cart = session('cart', []);
- $cart[$id] = $request->quantity;
- session(['cart' => $cart]);
- $updatedItemPrice = $product->display_price;
- $updatedQuantity = $request->quantity;
- }
+        if (auth()->check()) {
+            $cart = Cart::where('user_id', auth()->id())
+                ->where(function($q) use ($id) {
+                    $q->where('id', $id)->orWhere('product_id', $id);
+                })->first();
 
- // Recalculate totals
- if (auth()->check()) {
- $cartItems = Cart::where('user_id', auth()->id())->with('product')->get();
- } else {
- $sessionCart = session('cart', []);
- $cartItems = collect();
- if (!empty($sessionCart)) {
- $products = Product::whereIn('id', array_keys($sessionCart))->get()->keyBy('id');
- foreach ($sessionCart as $productId => $quantity) {
- if (isset($products[$productId])) {
- $cartItem = new Cart([
- 'product_id' => $productId,
- 'quantity' => $quantity,
- ]);
- $cartItem->setRelation('product', $products[$productId]);
- $cartItems->push($cartItem);
- }
- }
- }
- }
+            if (!$cart) {
+                return response()->json(['success' => false, 'message' => 'Item not found in cart.'], 404);
+            }
 
- $subtotal = $cartItems->sum(fn($item) => $item->product->display_price * $item->quantity);
+            if ($request->quantity > $cart->product->stock_quantity) {
+                return response()->json(['success' => false, 'message' => 'Exceeds available stock.'], 400);
+            }
+            $cart->update(['quantity' => $request->quantity]);
+            $updatedItemPrice = $cart->product->display_price;
+            $updatedQuantity = $request->quantity;
+        } else {
+            $product = Product::findOrFail($id);
+            if ($request->quantity > $product->stock_quantity) {
+                return response()->json(['success' => false, 'message' => 'Exceeds available stock.'], 400);
+            }
+            $cart = session('cart', []);
+            $cart[$id] = $request->quantity;
+            session(['cart' => $cart]);
+            $updatedItemPrice = $product->display_price;
+            $updatedQuantity = $request->quantity;
+        }
 
- $discount = 0;
- $appliedCoupon = session('coupon');
- if ($appliedCoupon) {
- $discount = $this->calculateDiscount($appliedCoupon, $subtotal);
- }
+        // Recalculate totals
+        if (auth()->check()) {
+            $cartItems = Cart::where('user_id', auth()->id())->with('product')->get();
+        } else {
+            $sessionCart = session('cart', []);
+            $cartItems = collect();
+            if (!empty($sessionCart)) {
+                $products = Product::whereIn('id', array_keys($sessionCart))->get()->keyBy('id');
+                foreach ($sessionCart as $productId => $quantity) {
+                    if (isset($products[$productId])) {
+                        $cartItem = new Cart([
+                            'product_id' => $productId,
+                            'quantity' => $quantity,
+                        ]);
+                        $cartItem->setRelation('product', $products[$productId]);
+                        $cartItems->push($cartItem);
+                    }
+                }
+            }
+        }
 
- $shipping = $this->calculateShipping($subtotal - $discount);
- $total = $subtotal - $discount + $shipping;
+        $subtotal = $cartItems->sum(fn($item) => $item->product->display_price * $item->quantity);
 
- return response()->json([
- 'success' => true,
- 'cart_count' => cartCount(),
- 'subtotal' => formatPrice($subtotal),
- 'discount' => $discount,
- 'discount_formatted' => formatPrice($discount),
- 'shipping' => $shipping,
- 'shipping_formatted' => $shipping == 0 ? 'Free' : formatPrice($shipping),
- 'total' => formatPrice($total),
- 'item_subtotal' => formatPrice($updatedItemPrice * $updatedQuantity),
- 'drawer_html' => $this->renderDrawerHtml(),
- ]);
- }
+        $discount = 0;
+        $appliedCoupon = session('coupon');
+        if ($appliedCoupon) {
+            $discount = $this->calculateDiscount($appliedCoupon, $subtotal);
+        }
 
- public function remove($id)
- {
- if (auth()->check()) {
- Cart::where('user_id', auth()->id())->where('id', $id)->delete();
- } else {
- $cart = session('cart', []);
- if (isset($cart[$id])) {
- unset($cart[$id]);
- session(['cart' => $cart]);
- }
- }
+        $shipping = $this->calculateShipping($subtotal - $discount);
+        $total = $subtotal - $discount + $shipping;
 
- if (request()->wantsJson() || request()->ajax()) {
- // Recalculate totals
- if (auth()->check()) {
- $cartItems = Cart::where('user_id', auth()->id())->with('product')->get();
- } else {
- $sessionCart = session('cart', []);
- $cartItems = collect();
- if (!empty($sessionCart)) {
- $products = Product::whereIn('id', array_keys($sessionCart))->get()->keyBy('id');
- foreach ($sessionCart as $productId => $quantity) {
- if (isset($products[$productId])) {
- $cartItem = new Cart([
- 'product_id' => $productId,
- 'quantity' => $quantity,
- ]);
- $cartItem->setRelation('product', $products[$productId]);
- $cartItems->push($cartItem);
- }
- }
- }
- }
+        return response()->json([
+            'success' => true,
+            'cart_count' => cartCount(),
+            'subtotal' => formatPrice($subtotal),
+            'subtotal_raw' => (float)$subtotal,
+            'discount' => $discount,
+            'discount_raw' => (float)$discount,
+            'discount_formatted' => formatPrice($discount),
+            'shipping' => $shipping,
+            'shipping_raw' => (float)$shipping,
+            'shipping_formatted' => $shipping == 0 ? 'Free' : formatPrice($shipping),
+            'total' => formatPrice($total),
+            'total_raw' => (float)$total,
+            'item_subtotal' => formatPrice($updatedItemPrice * $updatedQuantity),
+            'item_subtotal_raw' => (float)($updatedItemPrice * $updatedQuantity),
+            'drawer_html' => $this->renderDrawerHtml(),
+        ]);
+    }
 
- $subtotal = $cartItems->sum(fn($item) => $item->product->display_price * $item->quantity);
+    public function remove($id)
+    {
+        if (auth()->check()) {
+            Cart::where('user_id', auth()->id())
+                ->where(function($q) use ($id) {
+                    $q->where('id', $id)->orWhere('product_id', $id);
+                })->delete();
+        } else {
+            $cart = session('cart', []);
+            if (isset($cart[$id])) {
+                unset($cart[$id]);
+                session(['cart' => $cart]);
+            }
+        }
 
- $discount = 0;
- $appliedCoupon = session('coupon');
- if ($appliedCoupon) {
- if ($subtotal < $appliedCoupon->min_order_amount) {
- session()->forget('coupon');
- $appliedCoupon = null;
- } else {
- $discount = $this->calculateDiscount($appliedCoupon, $subtotal);
- }
- }
+        if (request()->wantsJson() || request()->ajax()) {
+            // Recalculate totals
+            if (auth()->check()) {
+                $cartItems = Cart::where('user_id', auth()->id())->with('product')->get();
+            } else {
+                $sessionCart = session('cart', []);
+                $cartItems = collect();
+                if (!empty($sessionCart)) {
+                    $products = Product::whereIn('id', array_keys($sessionCart))->get()->keyBy('id');
+                    foreach ($sessionCart as $productId => $quantity) {
+                        if (isset($products[$productId])) {
+                            $cartItem = new Cart([
+                                'product_id' => $productId,
+                                'quantity' => $quantity,
+                            ]);
+                            $cartItem->setRelation('product', $products[$productId]);
+                            $cartItems->push($cartItem);
+                        }
+                    }
+                }
+            }
 
- $shipping = $this->calculateShipping($subtotal - $discount);
- $total = $subtotal - $discount + $shipping;
+            $subtotal = $cartItems->sum(fn($item) => $item->product->display_price * $item->quantity);
 
- return response()->json([
- 'success' => true,
- 'message' => 'Item removed from cart.',
- 'cart_count' => cartCount(),
- 'subtotal' => formatPrice($subtotal),
- 'discount' => $discount,
- 'discount_formatted' => formatPrice($discount),
- 'shipping' => $shipping,
- 'shipping_formatted' => $shipping == 0 ? 'Free' : formatPrice($shipping),
- 'total' => formatPrice($total),
- 'coupon_removed' => $appliedCoupon ? false : true,
- 'drawer_html' => $this->renderDrawerHtml(),
- ]);
- }
+            $discount = 0;
+            $appliedCoupon = session('coupon');
+            if ($appliedCoupon) {
+                if ($subtotal < $appliedCoupon->min_order_amount) {
+                    session()->forget('coupon');
+                    $appliedCoupon = null;
+                } else {
+                    $discount = $this->calculateDiscount($appliedCoupon, $subtotal);
+                }
+            }
 
- return redirect()->back()->with('success', 'Item removed from cart.');
- }
+            $shipping = $this->calculateShipping($subtotal - $discount);
+            $total = $subtotal - $discount + $shipping;
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Item removed from cart.',
+                'cart_count' => cartCount(),
+                'subtotal' => formatPrice($subtotal),
+                'subtotal_raw' => (float)$subtotal,
+                'discount' => $discount,
+                'discount_raw' => (float)$discount,
+                'discount_formatted' => formatPrice($discount),
+                'shipping' => $shipping,
+                'shipping_raw' => (float)$shipping,
+                'shipping_formatted' => $shipping == 0 ? 'Free' : formatPrice($shipping),
+                'total' => formatPrice($total),
+                'total_raw' => (float)$total,
+                'coupon_removed' => $appliedCoupon ? false : true,
+                'drawer_html' => $this->renderDrawerHtml(),
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Item removed from cart.');
+    }
 
  public function drawer()
  {

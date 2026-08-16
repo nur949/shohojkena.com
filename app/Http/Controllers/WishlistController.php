@@ -51,6 +51,13 @@ class WishlistController extends Controller
  public function remove($id)
  {
  Wishlist::where('user_id', auth()->id())->where('id', $id)->delete();
+ if (request()->expectsJson()) {
+ return response()->json([
+ 'success' => true,
+ 'message' => 'Removed from wishlist.',
+ 'count' => wishlistCount(),
+ ]);
+ }
  return back()->with('success', 'Removed from wishlist.');
  }
 

@@ -106,6 +106,11 @@ window.updateCartBadge = function(count) {
  }
 };
 
+// Global formatPrice helper
+window.formatPrice = function(price) {
+  return 'Tk ' + Math.round(Number(price) || 0).toLocaleString();
+};
+
 // Register Alpine Cart Drawer component
 Alpine.data('cartDrawer', () => ({
   isOpen: false,
@@ -117,30 +122,30 @@ Alpine.data('cartDrawer', () => ({
   isFetched: false,
 
   formatPrice(price) {
-    return 'Tk ' + Math.round(price).toLocaleString();
+    return window.formatPrice(price);
   },
 
   init() {
     window.cartDrawerInstance = this;
+    
     window.addEventListener('open-cart', (e) => {
-      if (window.cartDrawerInstance) {
-        const isAdding = e.detail && e.detail.isAdding;
-        window.cartDrawerInstance.openDrawer(isAdding);
-      }
-    });
-    window.addEventListener('close-cart', () => {
-      if (window.cartDrawerInstance) {
-        window.cartDrawerInstance.closeDrawer();
-      }
+      const isAdding = e && e.detail && e.detail.isAdding;
+      this.openDrawer(isAdding);
     });
 
-    // Instant prefetch on page load and hover/touch
-    setTimeout(() => this.prefetchCart(), 300);
+    window.addEventListener('close-cart', () => {
+      this.closeDrawer();
+    });
+
+    // Prefetch cart on page load
+    setTimeout(() => {
+      this.loadCart(true);
+    }, 150);
 
     const triggerPrefetch = (e) => {
       if (e.target && e.target.closest('a[href*="cart"], button[onclick*="Cart"], button[onclick*="cart"], .product-card')) {
-        if (window.cartDrawerInstance && !window.cartDrawerInstance.isFetched) {
-          window.cartDrawerInstance.prefetchCart();
+        if (!this.isFetched) {
+          this.loadCart(true);
         }
       }
     };
@@ -166,35 +171,53 @@ Alpine.data('cartDrawer', () => ({
 
   updateDrawerHtml(html) {
     const container = document.getElementById('cart-drawer-items-container');
-    if (container && html) {
-      container.innerHTML = html;
-      this.htmlContent = html;
-      this.isFetched = true;
+    if (!container || !html) return;
+
+    this.htmlContent = html;
+    this.isFetched = true;
+    this.loading = false;
+    container.innerHTML = html;
+
+    if (window.Alpine && typeof window.Alpine.initTree === 'function') {
+      try {
+        window.Alpine.initTree(container);
+      } catch (err) {
+        console.warn('Alpine tree initialization error:', err);
+      }
     }
   },
 
   loadCart(silent = false) {
-    if (!silent && !this.htmlContent) {
+    if (!silent || !this.htmlContent) {
       this.loading = true;
     }
-    fetch(baseUrl + '/cart/drawer')
-      .then(res => res.text())
-      .then(html => {
-        this.updateDrawerHtml(html);
-        this.loading = false;
-        this.isFetched = true;
-        this.updatingItemIds = [];
-        this.removingItemIds = [];
-      })
-      .catch(() => {
-        this.loading = false;
-        this.updatingItemIds = [];
-        this.removingItemIds = [];
-      });
+
+    return fetch(baseUrl + '/cart/drawer', {
+      headers: {
+        'Accept': 'text/html',
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(res => {
+      if (!res.ok) throw new Error('Failed to fetch cart drawer');
+      return res.text();
+    })
+    .then(html => {
+      this.updateDrawerHtml(html);
+      this.updatingItemIds = [];
+      this.removingItemIds = [];
+    })
+    .catch(err => {
+      console.error('Error loading cart drawer:', err);
+      this.loading = false;
+      this.updatingItemIds = [];
+      this.removingItemIds = [];
+    });
   },
 
   updateQty(itemId, qty, diff = 0, price = 0) {
     if (qty < 1) return;
+    if (typeof window.clearPageCache === 'function') window.clearPageCache();
     
     // 1. Optimistic subtotal update
     if (diff !== 0 && price !== 0) {
@@ -249,6 +272,8 @@ Alpine.data('cartDrawer', () => ({
   },
 
   removeItem(itemId, itemTotal = 0) {
+    if (typeof window.clearPageCache === 'function') window.clearPageCache();
+
     // 1. Optimistic removal from UI
     if (itemTotal > 0) {
       this.subtotal = Math.max(0, this.subtotal - itemTotal);
@@ -256,9 +281,6 @@ Alpine.data('cartDrawer', () => ({
     if (!this.removingItemIds.includes(itemId)) {
       this.removingItemIds.push(itemId);
     }
-
-    const currentBadge = document.querySelector('a[href*="cart"] span.absolute');
-    let currentCount = currentBadge ? (parseInt(currentBadge.textContent) || 0) : 0;
 
     fetch(baseUrl + '/cart/remove/' + itemId, {
       method: 'GET',
@@ -293,6 +315,8 @@ Alpine.data('cartDrawer', () => ({
   },
 
   addToCartFromDrawer(productId) {
+    if (typeof window.clearPageCache === 'function') window.clearPageCache();
+
     // Optimistic badge & toast update
     const currentBadge = document.querySelector('a[href*="cart"] span.absolute');
     let currentCount = currentBadge ? (parseInt(currentBadge.textContent) || 0) : 0;
@@ -341,6 +365,8 @@ Alpine.start();
 
 // ===== Ultra-Fast Add To Cart (0ms Perceived Latency) =====
 window.addToCart = function(productId, quantity = 1, btn = null) {
+  if (typeof window.clearPageCache === 'function') window.clearPageCache();
+
   let targetBtn = btn;
   if (!targetBtn && window.event && window.event.target) {
     targetBtn = window.event.target.closest('button');
@@ -360,7 +386,7 @@ window.addToCart = function(productId, quantity = 1, btn = null) {
     }, 1000);
   }
 
-  // 2. Instant Cart Badge Count Increment (+1)
+  // 2. Instant Cart Badge Count Increment
   const currentBadge = document.querySelector('a[href*="cart"] span.absolute');
   let currentCount = currentBadge ? (parseInt(currentBadge.textContent) || 0) : 0;
   window.updateCartBadge(currentCount + quantity);
@@ -392,7 +418,6 @@ window.addToCart = function(productId, quantity = 1, btn = null) {
         } else {
           window.cartDrawerInstance.loadCart(true);
         }
-        window.cartDrawerInstance.loading = false;
       }
 
       if (typeof fbq !== 'undefined') {
@@ -418,8 +443,78 @@ window.addToCart = function(productId, quantity = 1, btn = null) {
   });
 };
 
+// ===== Add Combo To Cart (Multiple Products) =====
+window.addComboToCart = function(productIds, btn = null) {
+  if (!Array.isArray(productIds) || productIds.length === 0) return;
+  if (typeof window.clearPageCache === 'function') window.clearPageCache();
+
+  let targetBtn = btn;
+  if (!targetBtn && window.event && window.event.target) {
+    targetBtn = window.event.target.closest('button');
+  }
+
+  if (targetBtn) {
+    const origHtml = targetBtn.innerHTML;
+    targetBtn.disabled = true;
+    targetBtn.innerHTML = `
+      <svg class="animate-spin h-3.5 w-3.5 text-current inline-block mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      <span>Adding...</span>
+    `;
+    setTimeout(() => {
+      targetBtn.disabled = false;
+      targetBtn.innerHTML = origHtml;
+    }, 1200);
+  }
+
+  window.flash('Combo offer added to your cart!', 'success');
+  if (window.cartDrawerInstance) {
+    window.cartDrawerInstance.openDrawer(true);
+    window.cartDrawerInstance.loading = true;
+  }
+
+  fetch(baseUrl + '/cart/add-combo', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+      'Accept': 'application/json',
+    },
+    body: JSON.stringify({ product_ids: productIds }),
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      window.updateCartBadge(data.cart_count);
+      if (window.cartDrawerInstance) {
+        if (data.drawer_html) {
+          window.cartDrawerInstance.updateDrawerHtml(data.drawer_html);
+        } else {
+          window.cartDrawerInstance.loadCart(true);
+        }
+        window.cartDrawerInstance.loading = false;
+      }
+    } else {
+      window.flash(data.message || 'Error adding combo to cart', 'error');
+      if (window.cartDrawerInstance) {
+        window.cartDrawerInstance.loading = false;
+      }
+    }
+  })
+  .catch(() => {
+    window.flash('Error adding combo to cart. Please try again.', 'error');
+    if (window.cartDrawerInstance) {
+      window.cartDrawerInstance.loading = false;
+    }
+  });
+};
+
 // ===== Direct Order Now (Instant Checkout Redirect) =====
 window.orderNow = function(productId, quantity = 1, btn = null) {
+  if (typeof window.clearPageCache === 'function') window.clearPageCache();
+
   let targetBtn = btn;
   if (!targetBtn && window.event && window.event.target) {
     targetBtn = window.event.target.closest('button');
@@ -447,6 +542,49 @@ window.orderNow = function(productId, quantity = 1, btn = null) {
   })
   .then(() => {
     window.location.href = baseUrl + '/checkout';
+  })
+  .catch(() => {
+    window.location.href = baseUrl + '/checkout';
+  });
+};
+
+// ===== Direct Buy Combo Now (Instant Checkout Redirect) =====
+window.buyComboNow = function(productIds, btn = null) {
+  if (!Array.isArray(productIds) || productIds.length === 0) return;
+  if (typeof window.clearPageCache === 'function') window.clearPageCache();
+
+  let targetBtn = btn;
+  if (!targetBtn && window.event && window.event.target) {
+    targetBtn = window.event.target.closest('button');
+  }
+
+  if (targetBtn) {
+    targetBtn.disabled = true;
+    targetBtn.innerHTML = `
+      <svg class="animate-spin h-3.5 w-3.5 text-current inline-block mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      <span>Redirecting...</span>
+    `;
+  }
+
+  fetch(baseUrl + '/buy-combo', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+      'Accept': 'application/json',
+    },
+    body: JSON.stringify({ product_ids: productIds }),
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.redirect) {
+      window.location.href = data.redirect;
+    } else {
+      window.location.href = baseUrl + '/checkout';
+    }
   })
   .catch(() => {
     window.location.href = baseUrl + '/checkout';

@@ -10,9 +10,34 @@ use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
- public function show(Request $request, $slug)
- {
- $category = Category::where('slug', $slug)->where('status', true)->firstOrFail();
+    public function show(Request $request, $slug)
+    {
+        $category = Category::where('slug', $slug)->where('status', true)->first();
+
+        if (!$category) {
+            $catRedirects = [
+                'cosmetics' => 'makeup',
+                'fitness-outdoor' => 'wellness',
+                'hair' => 'hair-care',
+                'skin' => 'skincare',
+                'beauty' => 'skincare',
+                'lips' => 'lip-care',
+            ];
+
+            if (isset($catRedirects[$slug])) {
+                return redirect()->route('category.show', $catRedirects[$slug], 301);
+            }
+
+            $prefix = explode('-', $slug)[0] ?? '';
+            if (strlen($prefix) >= 3) {
+                $fuzzy = Category::where('slug', 'like', $prefix . '%')->where('status', true)->first();
+                if ($fuzzy) {
+                    return redirect()->route('category.show', $fuzzy->slug, 301);
+                }
+            }
+
+            return redirect()->route('products.index', [], 301);
+        }
 
  $query = Product::active()->where('category_id', $category->id)
  ->with(['primaryImage', 'images', 'brand', 'reviews']);
@@ -71,17 +96,19 @@ class CategoryController extends Controller
  return view('customer.products.category', compact('category', 'products', 'brands'));
  }
 
- public function listAjax()
- {
- $categories = Category::where('status', true)->select('id', 'name', 'slug', 'image')->get()->map(function($c) {
- return [
- 'id' => $c->id,
- 'name' => $c->name,
- 'slug' => $c->slug,
- 'image' => $c->image ? asset($c->image) : null,
- 'url' => route('category.show', $c->slug),
- ];
- });
- return response()->json($categories);
- }
+    public function listAjax()
+    {
+        $categories = \Illuminate\Support\Facades\Cache::remember('categories_ajax_list_v2', 3600, function() {
+            return Category::where('status', true)->select('id', 'name', 'slug', 'image')->get()->map(function($c) {
+                return [
+                    'id' => $c->id,
+                    'name' => $c->name,
+                    'slug' => $c->slug,
+                    'image' => $c->image ? asset($c->image) : null,
+                    'url' => route('category.show', $c->slug),
+                ];
+            });
+        });
+        return response()->json($categories);
+    }
 }

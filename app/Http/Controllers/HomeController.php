@@ -13,54 +13,54 @@ class HomeController extends Controller
 {
  public function index()
  {
- // Cache home page core listings for 30 minutes (1800 seconds)
- $homeData = Cache::remember('home_listings_cache_v2', 1800, function () {
- return [
- 'heroBanners' => Banner::hero()->get(),
- 'promoBanners' => Banner::promo()->get(),
- 'featuredProducts' => Product::active()->featured()->with(['images', 'brand', 'reviews'])->take(8)->get(),
- 'newArrivals' => Product::active()->newArrivals()->with(['images', 'brand', 'reviews'])->latest()->take(8)->get(),
- 'bestSelling' => Product::active()->bestSelling()->with(['images', 'brand', 'reviews'])->take(8)->get(),
- 'categories' => Category::where('status', true)->withCount('products')->get(),
- 'brands' => Brand::where('status', true)->take(10)->get(),
- ];
- });
+        // Cache home page core listings for 30 minutes (1800 seconds)
+        $homeData = Cache::remember('home_listings_cache_v3', 1800, function () {
+            return [
+                'heroBanners' => Banner::hero()->get(),
+                'promoBanners' => Banner::promo()->get(),
+                'featuredProducts' => Product::active()->featured()->with(['primaryImage', 'images', 'brand', 'reviews', 'activeLandingPage'])->take(8)->get(),
+                'newArrivals' => Product::active()->newArrivals()->with(['primaryImage', 'images', 'brand', 'reviews', 'activeLandingPage'])->latest()->take(8)->get(),
+                'bestSelling' => Product::active()->bestSelling()->with(['primaryImage', 'images', 'brand', 'reviews', 'activeLandingPage'])->take(8)->get(),
+                'categories' => Category::where('status', true)->withCount('products')->get(),
+                'brands' => Brand::where('status', true)->take(10)->get(),
+            ];
+        });
 
- $heroBanners = $homeData['heroBanners'];
- $promoBanners = $homeData['promoBanners'];
- $featuredProducts = $homeData['featuredProducts'];
- $newArrivals = $homeData['newArrivals'];
- $bestSelling = $homeData['bestSelling'];
- $categories = $homeData['categories'];
- $brands = $homeData['brands'];
+        $heroBanners = $homeData['heroBanners'];
+        $promoBanners = $homeData['promoBanners'];
+        $featuredProducts = $homeData['featuredProducts'];
+        $newArrivals = $homeData['newArrivals'];
+        $bestSelling = $homeData['bestSelling'];
+        $categories = $homeData['categories'];
+        $brands = $homeData['brands'];
 
- // Cache combo selections for 30 minutes
- $combosData = Cache::remember('home_combos_cache_v1', 1800, function () {
- $glowComboProducts = Product::active()->whereIn('slug', [
- 'osufi-collagen-moisturizing-brightening-firming-essence-toner',
- 'cathy-doll-acne-oil-control-cleansing-foam-150ml',
- 'yannameiji-pomegranate-peeling-gel-250g'
- ])->with(['images', 'brand'])->get();
+        // Cache combo selections for 30 minutes
+        $combosData = Cache::remember('home_combos_cache_v2', 1800, function () {
+            $glowComboProducts = Product::active()->whereIn('slug', [
+                'osufi-collagen-moisturizing-brightening-firming-essence-toner',
+                'cathy-doll-acne-oil-control-cleansing-foam-150ml',
+                'yannameiji-pomegranate-peeling-gel-250g'
+            ])->with(['primaryImage', 'images', 'brand', 'activeLandingPage'])->get();
 
- if ($glowComboProducts->count() < 2) {
- $glowComboProducts = Product::active()->take(3)->with(['images', 'brand'])->get();
- }
+            if ($glowComboProducts->count() < 2) {
+                $glowComboProducts = Product::active()->take(3)->with(['primaryImage', 'images', 'brand', 'activeLandingPage'])->get();
+            }
 
-        $bodyHairComboProducts = Product::active()->whereIn('slug', [
-            'legend-hair-tonic-extra',
-            'oriko-gluta-collagen-whitening-moisturizing-body-cream-bright-up-x10-250g',
-            'drmeinaier-24k-gold-99-soothing-gel-300ml'
-        ])->with(['images', 'brand'])->get();
+            $bodyHairComboProducts = Product::active()->whereIn('slug', [
+                'legend-hair-tonic-extra',
+                'oriko-gluta-collagen-whitening-moisturizing-body-cream-bright-up-x10-250g',
+                'drmeinaier-24k-gold-99-soothing-gel-300ml'
+            ])->with(['primaryImage', 'images', 'brand', 'activeLandingPage'])->get();
 
- if ($bodyHairComboProducts->count() < 2) {
- $bodyHairComboProducts = Product::active()->skip(min(3, max(0, Product::count() - 3)))->take(3)->with(['images', 'brand'])->get();
- }
+            if ($bodyHairComboProducts->count() < 2) {
+                $bodyHairComboProducts = Product::active()->skip(min(3, max(0, Product::count() - 3)))->take(3)->with(['primaryImage', 'images', 'brand', 'activeLandingPage'])->get();
+            }
 
- return [
- 'glowComboProducts' => $glowComboProducts,
- 'bodyHairComboProducts' => $bodyHairComboProducts
- ];
- });
+            return [
+                'glowComboProducts' => $glowComboProducts,
+                'bodyHairComboProducts' => $bodyHairComboProducts
+            ];
+        });
 
  $glowComboProducts = $combosData['glowComboProducts'];
  $bodyHairComboProducts = $combosData['bodyHairComboProducts'];
@@ -78,103 +78,8 @@ class HomeController extends Controller
  });
  $bodyHairComboPrice = round($bodyHairDisplayPrice * 0.80); // 20% combo savings
 
-        // Fetch all customer reviews across the site with real DB reviews first (cached for 15 min)
-        $customerReviews = Cache::remember('home_customer_reviews_db_v1', 900, function() {
-            $bdGirlAvatars = [];
-            for ($i = 1; $i <= 20; $i++) {
-                $bdGirlAvatars[] = asset("assets/images/testimonial/bd_girls/girl_{$i}.jpg");
-            }
-
-            // Fetch active database reviews
-            $dbReviews = \App\Models\Review::with(['user', 'product.images'])
-                ->where('status', true)
-                ->latest()
-                ->take(20)
-                ->get()
-                ->map(function ($rev, $idx) use ($bdGirlAvatars) {
-                    $fullName = trim($rev->user?->name ?? 'Verified Customer');
-                    $nameParts = explode(' ', $fullName, 2);
-                    $firstName = $nameParts[0] ?? 'Verified';
-                    $lastName = $nameParts[1] ?? 'Customer';
-
-                    // Dynamic Database Avatar: uses uploaded user avatar from DB if present, else fallback to BD girl avatar
-                    $hasUserAvatar = $rev->user && !empty($rev->user->avatar);
-                    $avatarUrl = $hasUserAvatar ? $rev->user->avatar_url : ($bdGirlAvatars[$idx % count($bdGirlAvatars)]);
-                    
-                    // Dynamic Database Product Image
-                    $productImgUrl = $rev->product?->primary_image_url ?? asset('assets/images/product-banner/or1.jpg');
-
-                    return [
-                        'id' => $rev->id,
-                        'full_name' => $fullName,
-                        'first_name' => $firstName,
-                        'last_name' => $lastName,
-                        'avatar' => $avatarUrl,
-                        'rating' => $rev->rating ?? 5,
-                        'text' => $rev->review,
-                        'product_name' => $rev->product?->name ?? 'Beauty Product',
-                        'product_url' => $rev->product ? route('product.show', $rev->product->slug) : route('products.index'),
-                        'product_image' => $productImgUrl,
-                        'date' => $rev->created_at ? $rev->created_at->diffForHumans() : 'Recently',
-                        'is_real' => true,
-                    ];
-                });
-
-            if ($dbReviews->count() >= 20) {
-                return $dbReviews;
-            }
-
-            // Get active products from current ShohojKena DB to populate fallback authentic reviews
-            $realProducts = \App\Models\Product::active()->take(20)->get();
-            $siteName = getSetting('site_name', 'ShohojKena');
-            $avatarsList = $bdGirlAvatars;
-
-            $rawReviews = [
-                ['first' => 'Sanjida', 'last' => 'Toma', 'rating' => 5, 'text' => "I’m extremely satisfied with {$siteName}. They always provide 100% authentic products, and their delivery is impressively fast."],
-                ['first' => 'Shilpi', 'last' => 'Akhter', 'rating' => 5, 'text' => "I've always received exceptional service from {$siteName} with the best prices, making it my top choice for all my beauty needs."],
-                ['first' => 'Tawsia', 'last' => 'Ramy', 'rating' => 5, 'text' => "{$siteName} is my go-to for exclusive brands and 100% original products that never disappoint."],
-                ['first' => 'Nusrat', 'last' => 'Jahan', 'rating' => 5, 'text' => 'Using the Cathy Doll cleansing foam for 2 weeks now and my skin feels so fresh and oil-free all day!'],
-                ['first' => 'Farhana', 'last' => 'Ahmed', 'rating' => 5, 'text' => 'Amazing collagen toner! Keeps my skin super hydrated and glowing throughout the day.'],
-                ['first' => 'Sharmin', 'last' => 'Sultana', 'rating' => 5, 'text' => '100% original product delivered within 2 days in Dhaka. Super happy with the quality!'],
-                ['first' => 'Sabrina', 'last' => 'Haque', 'rating' => 5, 'text' => 'The 24K Gold Soothing Gel is incredible for calming irritated skin after a hot summer day.'],
-                ['first' => 'Anika', 'last' => 'Rahman', 'rating' => 5, 'text' => 'Awesome experience shopping here! Authentic products and very friendly customer service.'],
-                ['first' => 'Meherun', 'last' => 'Nesa', 'rating' => 5, 'text' => 'My hair fall reduced drastically after using the Zafran hair growth oil. Highly recommended!'],
-                ['first' => 'Tanzina', 'last' => 'Chowdhury', 'rating' => 5, 'text' => 'Best sun cream ever! Leaves zero white cast and protects skin perfectly under harsh sunlight.'],
-                ['first' => 'Rifa', 'last' => 'Sadia', 'rating' => 5, 'text' => 'The peeling gel removes dead skin so gently! My face feels instant softness after every wash.'],
-                ['first' => 'Mitu', 'last' => 'Parveen', 'rating' => 5, 'text' => 'Ordered body cream and soap. Packing was super secure and products are 100% genuine.'],
-                ['first' => 'Jannatul', 'last' => 'Ferdous', 'rating' => 5, 'text' => 'Very fast delivery outside Dhaka. Product quality is top notch as expected!'],
-                ['first' => 'Samia', 'last' => 'Islam', 'rating' => 5, 'text' => 'The spot out night cream worked wonders for my acne marks. My skin tone looks much clearer now.'],
-                ['first' => 'Taskina', 'last' => 'Binte', 'rating' => 5, 'text' => 'Affordable price and fast delivery. I will definitely order my skincare products from here again!'],
-                ['first' => 'Rumana', 'last' => 'Yeasmin', 'rating' => 5, 'text' => 'The Kojic acid soap brightened my skin naturally without any harsh feeling.'],
-                ['first' => 'Laila', 'last' => 'Arjumand', 'rating' => 5, 'text' => 'Dr. Alvin products are 100% authentic here. Glad I found this trusted store!'],
-                ['first' => 'Sadia', 'last' => 'Afrin', 'rating' => 5, 'text' => 'Super soft skin after using the body lotion! Smells divine and moisturizes for long hours.'],
-                ['first' => 'Nayeema', 'last' => 'Kabir', 'rating' => 5, 'text' => "Love the gentle facial foam! Cleanses deep without stripping skin's natural moisture."],
-                ['first' => 'Fariha', 'last' => 'Tabassum', 'rating' => 5, 'text' => 'Great customer support and fast doorstep delivery. Best beauty shopping store in BD!'],
-            ];
-
-            $defaultReviews = collect();
-            foreach ($rawReviews as $idx => $r) {
-                $p = $realProducts[$idx % max(1, $realProducts->count())] ?? null;
-                $defaultReviews->push([
-                    'id' => 'auth_' . ($idx + 1),
-                    'full_name' => $r['first'] . ' ' . $r['last'],
-                    'first_name' => $r['first'],
-                    'last_name' => $r['last'],
-                    'avatar' => $avatarsList[$idx % count($avatarsList)],
-                    'rating' => $r['rating'],
-                    'text' => $r['text'],
-                    'product_name' => $p?->name ?? 'Beauty Care Product',
-                    'product_url' => $p ? route('product.show', $p->slug) : route('products.index'),
-                    'product_image' => $p?->primary_image_url ?? asset('assets/images/product-banner/or1.jpg'),
-                    'date' => ($idx + 1) . ' days ago',
-                    'is_real' => false,
-                ]);
-            }
-
-            $needed = 20 - $dbReviews->count();
-            return $dbReviews->concat($defaultReviews->slice(0, $needed));
-        });
-
+        // Fetch active customer reviews directly from Database (cached for 15 min)
+        $customerReviews = $this->getHomeCustomerReviewsData();
 
         // Fetch Targeted Beauty Care Products for Interactive Scanner (cached for 30 min)
         $scannerData = Cache::remember('home_scanner_products_v2', 1800, function() {
@@ -228,5 +133,66 @@ class HomeController extends Controller
             'bodyHairComboProducts', 'bodyHairOriginalPrice', 'bodyHairDisplayPrice', 'bodyHairComboPrice',
             'customerReviews', 'hairProducts', 'skinProducts', 'lipsProducts'
         ));
+    }
+
+    /**
+     * AJAX Endpoint for Alpine.js dynamic reviews loading
+     */
+    public function fetchReviewsApi()
+    {
+        $reviews = $this->getHomeCustomerReviewsData();
+        return response()->json([
+            'success' => true,
+            'reviews' => $reviews,
+            'count' => count($reviews),
+        ]);
+    }
+
+    /**
+     * Helper to get cached customer reviews data
+     */
+    private function getHomeCustomerReviewsData()
+    {
+        return Cache::remember('home_customer_reviews_db_v4', 900, function() {
+            $bdGirlAvatars = [];
+            for ($i = 1; $i <= 20; $i++) {
+                $bdGirlAvatars[] = asset("assets/images/testimonial/bd_girls/girl_{$i}.jpg");
+            }
+
+            return \App\Models\Review::with(['user', 'product.images'])
+                ->where('status', true)
+                ->latest()
+                ->take(30)
+                ->get()
+                ->unique('id')
+                ->unique(function ($item) {
+                    return trim(strtolower($item->review ?? ''));
+                })
+                ->map(function ($rev, $idx) use ($bdGirlAvatars) {
+                    $fullName = trim($rev->user?->name ?? 'Verified Customer');
+                    $nameParts = explode(' ', $fullName, 2);
+                    $firstName = $nameParts[0] ?? 'Verified';
+                    $lastName = $nameParts[1] ?? 'Customer';
+
+                    $hasUserAvatar = $rev->user && !empty($rev->user->avatar);
+                    $avatarUrl = $hasUserAvatar ? $rev->user->avatar_url : ($bdGirlAvatars[$idx % count($bdGirlAvatars)]);
+                    $productImgUrl = $rev->product?->primary_image_url ?? asset('assets/images/product-banner/or1.jpg');
+
+                    return [
+                        'id' => $rev->id,
+                        'full_name' => $fullName,
+                        'first_name' => $firstName,
+                        'last_name' => $lastName,
+                        'avatar' => $avatarUrl,
+                        'rating' => (int)($rev->rating ?? 5),
+                        'text' => $rev->review,
+                        'product_name' => $rev->product?->name ?? 'Beauty Product',
+                        'product_url' => $rev->product ? route('product.show', $rev->product->slug) : route('products.index'),
+                        'product_image' => $productImgUrl,
+                        'date' => $rev->created_at ? $rev->created_at->diffForHumans() : 'Recently',
+                        'is_real' => true,
+                    ];
+                })->values()->all();
+        });
     }
 }

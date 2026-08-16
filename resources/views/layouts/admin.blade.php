@@ -5,7 +5,14 @@
  <meta name="viewport" content="width=device-width, initial-scale=1">
  <meta name="csrf-token" content="{{ csrf_token() }}">
 
- <title>@yield('title', 'Admin Panel') | ShohojKena Admin</title>
+ <title>@yield('title', 'Admin Panel') | {{ getSetting('site_name', 'ShohojKena') }} Admin</title>
+
+ <!-- Favicon -->
+ @php
+  $adminFavicon = getSetting('site_favicon') ? asset('storage/' . getSetting('site_favicon')) : url('/favicon.ico');
+ @endphp
+ <link rel="shortcut icon" href="{{ $adminFavicon }}">
+ <link rel="icon" href="{{ $adminFavicon }}" sizes="any">
 
  <!-- Fonts -->
  <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -262,8 +269,8 @@
  <h1 class="text-base sm:text-lg font-bold text-stone-800 truncate max-w-[140px] xs:max-w-[200px] sm:max-w-none">@yield('page_title', 'Admin Dashboard')</h1>
  </div>
 
- <!-- Admin Profile / Logout -->
- <div class="flex items-center gap-2 sm:gap-4 flex-shrink-0">
+  <!-- Admin Profile / Logout -->
+  <div class="flex items-center gap-2 sm:gap-4 flex-shrink-0">
  <div class="flex items-center gap-2">
  @if(auth()->user()->avatar)
  <img src="{{ auth()->user()->avatar_url }}" alt="avatar" class="h-8 w-8 rounded-full object-cover border border-stone-200 shadow-sm">
@@ -370,6 +377,10 @@
  <a href="{{ route('admin.banners.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('admin.banners.*') ? 'bg-rose-500 text-white' : 'hover:bg-stone-800' }}">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
  Banners
+ </a>
+ <a href="{{ route('admin.reviews.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('admin.reviews.*') ? 'bg-rose-500 text-white' : 'hover:bg-stone-800' }}">
+ <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+ Customer Reviews
  </a>
  <a href="{{ route('admin.subscribers.index') }}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('admin.subscribers.*') ? 'bg-rose-500 text-white' : 'hover:bg-stone-800' }}">
  <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
@@ -1073,6 +1084,12 @@
  }
  }, true);
 
+  // 1-Click Global Server Optimization Handler
+  window.runDashboardOptimization = async function(btn) {
+    if (!btn || btn.disabled) return;
+    const originalHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.classList.add('opacity-75', 'cursor-not-allowed');
   @if(session('success'))
   <div data-flash-message="{{ session('success') }}" data-flash-type="success"></div>
   <script>if (typeof window.flash === 'function') window.flash(@json(session('success')), 'success');</script>

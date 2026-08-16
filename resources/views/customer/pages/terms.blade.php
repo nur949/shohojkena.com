@@ -45,7 +45,7 @@
 
  <h2 class="text-lg font-bold font-display text-stone-850 pt-4 border-t border-stone-100">4. Shipping & Return Policy</h2>
  <p>
- Shipping charges and estimated delivery times are detailed during checkout (Inside Dhaka Tk 60, Outside Dhaka Tk 120, and Free delivery on orders above Tk 3000). Our 7-day Easy Returns policy applies to defective or damaged products.
+ Shipping charges and estimated delivery times are detailed during checkout (Inside Dhaka Tk 60, Outside Dhaka Tk 120, and Free delivery on orders above Tk 3000). Our 7-day Easy Returns policy applies to all eligible products. For comprehensive guidelines on replacements, timelines, and payment payouts, please read our full <a href="{{ route('page.return-refund-policy') }}" class="text-rose-600 font-semibold hover:underline">Return & Refund Policy</a>.
  </p>
 
  <h2 class="text-lg font-bold font-display text-stone-850 pt-4 border-t border-stone-100">5. Limitation of Liability</h2>

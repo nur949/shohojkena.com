@@ -2,9 +2,9 @@
 
 @php
     $siteName = getSetting('site_name', 'ShohojKena');
-    $seoTitle = $product->seo_title ?: $product->name . ' — Buy Online at Best Price in BD | ' . $siteName;
+    $seoTitle = $product->seo_title ?: $product->name . ' Price in Bangladesh — 100% Original | ' . $siteName;
     $cleanDesc = trim(strip_tags($product->short_description ?: $product->description));
-    $seoDescription = $product->meta_description ?: ($cleanDesc ? \Illuminate\Support\Str::limit($cleanDesc, 155) : 'Buy 100% original ' . $product->name . ' in Bangladesh at Tk ' . formatPrice($product->display_price) . '. Genuine ' . ($product->brand?->name ?? 'authentic') . ' product with fast nationwide delivery & cash on delivery option.');
+    $seoDescription = $product->meta_description ?: ($cleanDesc ? \Illuminate\Support\Str::limit($cleanDesc, 155) : 'Buy 100% original ' . $product->name . ' in Bangladesh at Tk ' . number_format($product->display_price, 0) . '. Genuine ' . ($product->brand?->name ?? 'authentic') . ' product with fast nationwide delivery & cash on delivery from ShohojKena.');
     $primaryImage = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
     $primaryImageSrc = $primaryImage?->image_path ?? 'https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?q=80&w=800&fit=crop';
     $waNum = preg_replace('/[^0-9]/', '', getSetting('whatsapp_number', '8801739391331'));
@@ -68,7 +68,44 @@
             "seller" => [
                 "@type" => "Organization",
                 "name" => $siteName,
+                "url" => url('/'),
             ],
+            "shippingDetails" => [
+                "@type" => "OfferShippingDetails",
+                "shippingRate" => [
+                    "@type" => "MonetaryAmount",
+                    "value" => "60",
+                    "currency" => "BDT"
+                ],
+                "shippingDestination" => [
+                    "@type" => "DefinedRegion",
+                    "addressCountry" => "BD"
+                ],
+                "deliveryTime" => [
+                    "@type" => "ShippingDeliveryTime",
+                    "handlingTime" => [
+                        "@type" => "QuantitativeValue",
+                        "minValue" => 0,
+                        "maxValue" => 1,
+                        "unitCode" => "DAY"
+                    ],
+                    "transitTime" => [
+                        "@type" => "QuantitativeValue",
+                        "minValue" => 1,
+                        "maxValue" => 3,
+                        "unitCode" => "DAY"
+                    ]
+                ]
+            ],
+            "hasMerchantReturnPolicy" => [
+                "@type" => "MerchantReturnPolicy",
+                "applicableCountry" => "BD",
+                "returnPolicyCategory" => "https://schema.org/MerchantReturnFiniteReturnWindow",
+                "merchantReturnDays" => 7,
+                "returnMethod" => "https://schema.org/ReturnByMail",
+                "returnFees" => "https://schema.org/FreeReturn",
+                "merchantReturnLink" => route('page.return-refund-policy')
+            ]
         ],
         "aggregateRating" => [
             "@type" => "AggregateRating",
@@ -79,10 +116,63 @@
         ],
     ];
 
+    if ($product->reviews && $product->reviews->count() > 0) {
+        $reviewsList = [];
+        foreach ($product->reviews as $rev) {
+            $reviewsList[] = [
+                "@type" => "Review",
+                "author" => [
+                    "@type" => "Person",
+                    "name" => $rev->user?->name ?? "Customer",
+                ],
+                "datePublished" => $rev->created_at ? $rev->created_at->format('Y-m-d') : date('Y-m-d'),
+                "description" => strip_tags($rev->review ?? "Verified Purchase"),
+                "reviewRating" => [
+                    "@type" => "Rating",
+                    "bestRating" => "5",
+                    "ratingValue" => (string)$rev->rating,
+                    "worstRating" => "1",
+                ],
+            ];
+        }
+        $productSchema["review"] = $reviewsList;
+    }
+
     $breadcrumbSchema = [
         "@context" => "https://schema.org",
         "@type" => "BreadcrumbList",
         "itemListElement" => $breadcrumbItems,
+    ];
+
+    $faqSchema = [
+        "@context" => "https://schema.org",
+        "@type" => "FAQPage",
+        "mainEntity" => [
+            [
+                "@type" => "Question",
+                "name" => "Is {$product->name} 100% authentic and original?",
+                "acceptedAnswer" => [
+                    "@type" => "Answer",
+                    "text" => "Yes, all beauty & cosmetic products including {$product->name} on {$siteName} are 100% genuine, certified, and sourced directly from authentic authorized distributors."
+                ]
+            ],
+            [
+                "@type" => "Question",
+                "name" => "What is the price of {$product->name} in Bangladesh?",
+                "acceptedAnswer" => [
+                    "@type" => "Answer",
+                    "text" => "The latest price of {$product->name} in Bangladesh is Tk " . number_format($product->display_price, 0) . " at {$siteName} with fast home delivery and cash on delivery option."
+                ]
+            ],
+            [
+                "@type" => "Question",
+                "name" => "How can I order {$product->name} with Cash on Delivery in Bangladesh?",
+                "acceptedAnswer" => [
+                    "@type" => "Answer",
+                    "text" => "You can place your order online in 1 click at {$siteName} with Cash on Delivery (COD). Delivery takes 24-48 hours inside Dhaka and 2-3 days across all districts in Bangladesh."
+                ]
+            ]
+        ]
     ];
 @endphp
 
@@ -101,12 +191,15 @@
 <meta property="product:price:currency" content="BDT">
 <meta property="product:availability" content="{{ $product->stock_quantity > 0 ? 'instock' : 'oos' }}">
 
-<!-- JSON-LD Product & Breadcrumb Schema -->
+<!-- JSON-LD Product, Breadcrumb & FAQ Schemas -->
 <script type="application/ld+json">
 {!! json_encode($productSchema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
 </script>
 <script type="application/ld+json">
 {!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
+<script type="application/ld+json">
+{!! json_encode($faqSchema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
 </script>
 @endpush
 
@@ -124,10 +217,27 @@ function productPageData() {
         isAddingToCart: false,
         copied: false,
         isZoomed: false,
-        zoomX: 0,
-        zoomY: 0,
+        zoomX: 50,
+        zoomY: 50,
+        zoomRect: null,
+
+        init() {
+            // Preload all product images for instant flicker-free switching
+            const images = @json($productImages);
+            if (Array.isArray(images)) {
+                images.forEach(src => {
+                    if (src) {
+                        const img = new Image();
+                        img.src = src;
+                    }
+                });
+            }
+        },
 
         selectImage(src) {
+            if (this.mainImage === src) return;
+            this.isZoomed = false;
+            this.zoomRect = null;
             this.mainImage = src;
         },
         openLightbox(src) {
@@ -180,7 +290,6 @@ function productPageData() {
             const el = document.getElementById('tabs-section');
             if (el) el.scrollIntoView({ behavior: 'smooth' });
         },
-        zoomRect: null,
         initZoom(e) {
             this.zoomRect = e.currentTarget.getBoundingClientRect();
         },
@@ -190,12 +299,15 @@ function productPageData() {
                     this.zoomRect = e.currentTarget.getBoundingClientRect();
                 }
                 const rect = this.zoomRect;
-                this.zoomX = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100));
-                this.zoomY = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100));
+                if (rect && rect.width > 0 && rect.height > 0) {
+                    this.zoomX = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100));
+                    this.zoomY = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100));
+                }
             }
         },
         resetZoom() {
             this.zoomRect = null;
+            this.isZoomed = false;
         }
     };
 }
@@ -245,18 +357,31 @@ function productPageData() {
  <div class="aspect-square relative overflow-hidden bg-stone-50 rounded-2xl border border-stone-200/80 shadow-xs group cursor-pointer lg:cursor-crosshair"
  @mousemove="handleZoom($event)"
  @mouseenter="if (window.innerWidth >= 1024) { isZoomed = true; initZoom($event); }"
- @mouseleave="isZoomed = false; resetZoom();"
+ @mouseleave="resetZoom()"
  @click="if (window.innerWidth < 1024) openLightbox(mainImage)">
   @php
     $detailAlt = e($product->name . ($product->brand ? ' by ' . $product->brand->name : '') . ' - 100% Genuine Beauty Product in Bangladesh');
   @endphp
-  <img :src="mainImage" 
-       alt="{{ $detailAlt }}" 
-       title="{{ $detailAlt }}" 
-       width="800" height="800"
-       class="w-full h-full object-cover transition-all duration-200 ease-out select-none"
-       loading="eager" fetchpriority="high"
-       :style="isZoomed && window.innerWidth >= 1024 ? { transform: 'scale(2.2)', transformOrigin: `${zoomX}% ${zoomY}%` } : { transform: 'scale(1)', transformOrigin: 'center' }">
+  <div class="w-full h-full relative overflow-hidden">
+    @foreach($productImages as $index => $imgSrc)
+    <img src="{{ $imgSrc }}" 
+         alt="{{ $detailAlt }} - Photo {{ $index + 1 }}" 
+         title="{{ $detailAlt }}" 
+         width="800" height="800"
+         x-show="mainImage === '{{ $imgSrc }}'"
+         x-transition:enter="transition opacity ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition opacity ease-in duration-100 absolute inset-0"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="w-full h-full object-cover select-none pointer-events-none"
+         style="{{ $index === 0 ? '' : 'display: none;' }} will-change: transform;"
+         loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
+         fetchpriority="{{ $index === 0 ? 'high' : 'auto' }}"
+         :style="isZoomed && window.innerWidth >= 1024 && mainImage === '{{ $imgSrc }}' ? { transform: 'scale(2.2)', transformOrigin: `${zoomX}% ${zoomY}%`, transition: 'transform 0.15s ease-out' } : { transform: 'scale(1)', transformOrigin: 'center', transition: 'transform 0.2s ease-out' }">
+    @endforeach
+  </div>
 
  <!-- Expand Lightbox Button -->
  <button @click.stop="openLightbox(mainImage)" 
@@ -465,13 +590,13 @@ function productPageData() {
  <p class="text-[9px] text-stone-500 font-medium">Pay Cash on Delivery</p>
  </div>
  </div>
- <div class="flex items-center gap-2 p-2 sm:p-2.5 rounded-xl bg-stone-50/80 border border-stone-200/50">
- <span class="text-base sm:text-lg"></span>
- <div>
- <p class="text-[11px] font-extrabold text-stone-800 leading-tight">Easy Returns</p>
- <p class="text-[9px] text-stone-500 font-medium">Easy Replacement</p>
- </div>
- </div>
+  <a href="{{ route('page.return-refund-policy') }}" class="flex items-center gap-2 p-2 sm:p-2.5 rounded-xl bg-stone-50/80 hover:bg-rose-50/80 border border-stone-200/50 hover:border-rose-200 transition-colors group" title="View 7-day Return & Refund Policy">
+  <span class="text-base sm:text-lg group-hover:scale-110 transition-transform">🔄</span>
+  <div>
+  <p class="text-[11px] font-extrabold text-stone-800 group-hover:text-rose-600 leading-tight transition-colors">Easy Returns</p>
+  <p class="text-[9px] text-stone-500 font-medium">7-Day Guarantee</p>
+  </div>
+  </a>
  </div>
 
  <!-- Share Product -->
@@ -736,110 +861,18 @@ function productPageData() {
 </div>
 
 @push('scripts')
-<!-- BreadcrumbList Schema -->
-<script type="application/ld+json">
-{
- "@@context": "https://schema.org",
- "@type": "BreadcrumbList",
- "itemListElement": [
- {
- "@type": "ListItem",
- "position": 1,
- "name": "Home",
- "item": "{{ route('home') }}"
- },
- {
- "@type": "ListItem",
- "position": 2,
- "name": "{{ $product->category->name }}",
- "item": "{{ route('category.show', $product->category->slug) }}"
- },
- @if($product->subCategory)
- {
- "@type": "ListItem",
- "position": 3,
- "name": "{{ $product->subCategory->name }}",
- "item": "{{ route('category.show', [$product->category->slug, 'sub_category' => $product->subCategory->slug]) }}"
- },
- @endif
- {
- "@type": "ListItem",
- "position": {{ $product->subCategory ? 4 : 3 }},
- "name": "{{ $product->name }}",
- "item": "{{ route('product.show', $product->slug) }}"
- }
- ]
-}
-</script>
-
-<!-- Product Schema -->
-<script type="application/ld+json">
-{
- "@@context": "https://schema.org/",
- "@type": "Product",
- "name": "{{ addslashes($product->name) }}",
- "image": "{{ $product->primary_image_url }}",
- "description": "{{ addslashes($product->meta_description ?? $product->short_description) }}",
- "sku": "{{ $product->sku ?? 'SKU-'.$product->id }}",
- "mpn": "{{ $product->product_code ?? 'MPN-'.$product->id }}",
- "brand": {
- "@type": "Brand",
- "name": "{{ $product->brand?->name ?? getSetting('site_name', 'ShohojKena') }}"
- },
- @if($product->reviews->count() > 0)
- "aggregateRating": {
- "@type": "AggregateRating",
- "ratingValue": "{{ $product->average_rating }}",
- "reviewCount": "{{ $product->reviews->count() }}"
- },
- "review": [
- @foreach($product->reviews as $index => $rev)
- {
- "@type": "Review",
- "author": {
- "@type": "Person",
- "name": "{{ $rev->user?->name ?? 'Customer' }}"
- },
- "datePublished": "{{ $rev->created_at->format('Y-m-d') }}",
- "description": "{{ addslashes($rev->review) }}",
- "reviewRating": {
- "@type": "Rating",
- "bestRating": "5",
- "ratingValue": "{{ $rev->rating }}",
- "worstRating": "1"
- }
- }{{ $index < $product->reviews->count() - 1 ? ',' : '' }}
- @endforeach
- ],
- @endif
- "offers": {
- "@type": "Offer",
- "url": "{{ request()->fullUrl() }}",
- "priceCurrency": "BDT",
- "price": "{{ $product->display_price }}",
- "priceValidUntil": "{{ date('Y-12-31', strtotime('+1 year')) }}",
- "itemCondition": "https://schema.org/NewCondition",
- "availability": "{{ $product->stock_quantity > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' }}",
- "seller": {
- "@type": "Organization",
- "name": "{{ getSetting('site_name', 'ShohojKena') }}"
- }
- }
-}
-</script>
-
 @if(getSetting('facebook_pixel_id'))
 <script>
- if (typeof fbq !== 'undefined') {
- fbq('track', 'ViewContent', {
- content_name: '{{ addslashes($product->name) }}',
- content_category: '{{ addslashes($product->category->name) }}',
- content_ids: ['{{ $product->id }}'],
- content_type: 'product',
- value: {{ $product->display_price }},
- currency: 'BDT'
- });
- }
+  if (typeof fbq !== 'undefined') {
+    fbq('track', 'ViewContent', {
+      content_name: '{{ addslashes($product->name) }}',
+      content_category: '{{ addslashes($product->category?->name ?? "General") }}',
+      content_ids: ['{{ $product->id }}'],
+      content_type: 'product',
+      value: {{ (float) $product->display_price }},
+      currency: 'BDT'
+    });
+  }
 </script>
 @endif
 @endpush

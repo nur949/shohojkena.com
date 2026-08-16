@@ -7,8 +7,19 @@
   RewriteCond %{HTTP_HOST} ^(www\.)?shohojkena\.com$ [NC]
   RewriteRule ^(.*)$ https://shohojkena.com/$1 [L,R=301]
 
- # Prevent directory listing
- Options -Indexes
+  # 301 Redirect direct access to /public/ URLs to clean canonical URLs
+  RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /public/(.*)\ HTTP/ [NC]
+  RewriteRule ^public/(.*)$ https://shohojkena.com/$1 [R=301,L]
+
+  RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /public\ HTTP/ [NC]
+  RewriteRule ^public/?$ https://shohojkena.com/ [R=301,L]
+
+  # Fallback 301 for legacy product .jpeg/.jpg/.png image requests to .webp
+  RewriteCond %{REQUEST_URI} ^/storage/products/(.+)\.(jpe?g|png)$ [NC]
+  RewriteRule ^storage/products/(.+)\.(jpe?g|png)$ /storage/products/$1-1.webp [R=301,L]
+
+  # Prevent directory listing
+  Options -Indexes
 
  # Route dealer.shohojkena.com subdomain to dealer/public directory
  RewriteCond %{HTTP_HOST} ^(www\.)?dealer\.shohojkena\.com$ [NC]

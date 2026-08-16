@@ -97,7 +97,7 @@
         <div class="flex items-start gap-3 p-3.5 bg-stone-50/70 rounded-xl border border-stone-200/80">
             <input type="checkbox" name="status" id="status" value="1" {{ old('status', '1') ? 'checked' : '' }} class="mt-0.5 w-4 h-4 text-rose-500 rounded border-stone-300 focus:ring-rose-500">
             <label for="status" class="text-xs sm:text-sm font-medium text-stone-800 cursor-pointer select-none leading-snug">
-                Publish immediately on Home Page (#BEAUTYBFF SPEAKS review section)
+                Publish immediately on Home Page (#BEAUTY SPEAKS review section)
             </label>
         </div>
 
